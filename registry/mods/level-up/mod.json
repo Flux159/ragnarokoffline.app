@@ -1,0 +1,14 @@
+{
+  "name": "level-up",
+  "version": "1.0.0",
+  "author": "Ragnarok Offline",
+  "description": "A Prontera trainer that instantly raises base or job level by 1, 5, 10, or to the class cap.",
+  "requires": {
+    "era": "any"
+  },
+  "tags": [
+    "leveling",
+    "quality-of-life"
+  ],
+  "homepage": "https://github.com/Flux159/ragnarokoffline.app/tree/main/registry/mods/level-up"
+}

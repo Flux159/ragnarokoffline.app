@@ -1,0 +1,57 @@
+prontera,160,185,4	script	Level Trainer#levelup	4_M_01,{
+	mes "[Level Trainer]";
+	mes "I can instantly raise your base or job level.";
+	next;
+
+	switch (select("Base level:Job level:Cancel")) {
+	case 1:
+		.@is_job = 0;
+		.@current = BaseLevel;
+		break;
+	case 2:
+		.@is_job = 1;
+		.@current = JobLevel;
+		break;
+	case 3:
+		close;
+	}
+
+	mes "[Level Trainer]";
+	mes "Current level: " + .@current;
+	next;
+	switch (select("Raise by 1:Raise by 5:Raise by 10:Max:Cancel")) {
+	case 1:
+		.@target = .@current + 1;
+		break;
+	case 2:
+		.@target = .@current + 5;
+		break;
+	case 3:
+		.@target = .@current + 10;
+		break;
+	case 4:
+		// The native setter clamps this to the active class's level cap.
+		.@target = 999999;
+		break;
+	case 5:
+		close;
+	}
+
+	if (.@is_job)
+		set JobLevel, .@target;
+	else
+		set BaseLevel, .@target;
+
+	if (.@is_job)
+		.@new_level = JobLevel;
+	else
+		.@new_level = BaseLevel;
+
+	mes "[Level Trainer]";
+	if (.@new_level == .@current) {
+		mes "You are already at your class's level cap.";
+		close;
+	}
+	mes "Your " + (.@is_job ? "job" : "base") + " level is now " + .@new_level + ".";
+	close;
+}
