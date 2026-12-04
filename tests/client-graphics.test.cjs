@@ -6,6 +6,15 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const runtimeModule = import('../patches/client/ExtensionRuntime.mjs');
 
+test('mods can read monster coordinate pairs on demand', async () => {
+    const { createRuntime } = await runtimeModule;
+    const runtime = createRuntime();
+    const { api } = runtime.scope('positions');
+    assert.deepEqual(api.monsters.positions(), []);
+    runtime.configure({ monsterPositions: () => [[3.5, 6]] });
+    assert.deepEqual(api.monsters.positions(), [[3.5, 6]]);
+});
+
 test('a pass is handed to the bridge checked, and removed when the plugin is disposed', async () => {
     const { createRuntime } = await runtimeModule;
     const runtime = createRuntime();

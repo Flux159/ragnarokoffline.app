@@ -438,6 +438,7 @@ export function createRuntime({ storage, report = (...args) => console.error(...
             // the server still decides what can be hit. Unmarked when the
             // plugin goes.
             monsters: Object.freeze({
+                positions() { return disposed ? [] : bridge.monsterPositions?.() || []; },
                 friendlySupported: () => typeof bridge.markFriendly === 'function',
                 friendly(gid, on = true) {
                     if (disposed) throw new Error(`Plugin ${name} is disposed`);

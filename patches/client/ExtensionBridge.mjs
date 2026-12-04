@@ -413,6 +413,15 @@ export function init() {
             packet.dest[0] = position[0]; packet.dest[1] = position[1];
             Network.sendPacket(packet);
         },
+        monsterPositions() {
+            const positions = [];
+            if (Session.Entity) EntityManager.forEach(entity => {
+                if (entity.objecttype !== Entity.TYPE_MOB) return;
+                const p = entity.position;
+                if (Number.isFinite(p?.[0]) && Number.isFinite(p[1])) positions.push([p[0], p[1]]);
+            });
+            return positions;
+        },
         snapshot() {
             const player = Session.Entity;
             const target = EntityManager.getFocusEntity();
