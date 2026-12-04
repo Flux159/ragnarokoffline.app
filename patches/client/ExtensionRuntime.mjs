@@ -437,7 +437,10 @@ export function createRuntime({ storage, report = (...args) => console.error(...
             // attack one, and left out of actions.attackNearest. Only looks:
             // the server still decides what can be hit. Unmarked when the
             // plugin goes.
-            monsters: Object.freeze({
+            actors: Object.freeze({
+                            positions() { return disposed ? [] : bridge.actorPositions?.() || []; },
+                        }),
+                        monsters: Object.freeze({
                 friendlySupported: () => typeof bridge.markFriendly === 'function',
                 friendly(gid, on = true) {
                     if (disposed) throw new Error(`Plugin ${name} is disposed`);
