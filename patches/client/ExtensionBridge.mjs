@@ -276,6 +276,26 @@ function markFriendly(gid, on) {
 }
 const isFriendly = entity => Boolean(entity && entity.objecttype === Entity.TYPE_MOB && friendlyMonsters.has(entity.GID));
 
+// --- Loaded actor positions ------------------------------------------------
+// Map-coordinate pairs for api.actors.positions(): visible players, monsters,
+// NPCs and companions, excluding items, warps, ground effects, invisible
+// trigger NPCs (jobs 111 and 139) and vanishing entities.
+const ACTOR_TYPES = new Set([Entity.TYPE_PC, Entity.TYPE_DISGUISED, Entity.TYPE_MOB,
+    Entity.TYPE_NPC, Entity.TYPE_NPC2, Entity.TYPE_NPC_ABR, Entity.TYPE_NPC_BIONIC,
+    Entity.TYPE_PET, Entity.TYPE_HOM, Entity.TYPE_MERC, Entity.TYPE_ELEM, Entity.TYPE_WUG, Entity.TYPE_FALCON]);
+function actorPositions() {
+    const positions = [];
+    if (!Session.Entity || !Runtime.movement.snapshot().active) return positions;
+    EntityManager.forEach(entity => {
+        if (entity.remove_tick || !ACTOR_TYPES.has(entity.objecttype)) return;
+        if ((entity.objecttype === Entity.TYPE_NPC || entity.objecttype === Entity.TYPE_NPC2) &&
+            (entity._job === 111 || entity._job === 139)) return;
+        const p = entity.position;
+        if (Number.isFinite(p?.[0]) && Number.isFinite(p[1])) positions.push([p[0], p[1]]);
+    });
+    return positions;
+}
+
 // Send an @command the way the chat box does for the player's own input: a
 // public-chat packet the server reads as an atcommand. Atcommands only (@ or #),
 // so a plugin cannot put words in the player's mouth, and the server authorises
@@ -413,6 +433,7 @@ export function init() {
             packet.dest[0] = position[0]; packet.dest[1] = position[1];
             Network.sendPacket(packet);
         },
+        actorPositions,
         snapshot() {
             const player = Session.Entity;
             const target = EntityManager.getFocusEntity();

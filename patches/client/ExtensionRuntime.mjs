@@ -432,6 +432,13 @@ export function createRuntime({ storage, report = (...args) => console.error(...
                     return freeze(copy(now));
                 },
             }),
+            // Loaded actors' [x, y] map coordinates on demand (players,
+            // monsters, NPCs and companions; no items, warps, ground effects,
+            // invisible triggers or vanishing entities, and no entity ids or
+            // references). Empty outside a map or after disposal.
+            actors: Object.freeze({
+                positions: () => (disposed ? [] : bridge.actorPositions?.() || []),
+            }),
             // A monster the player's party owns -- a pet the mod spawned for
             // a companion -- drawn with the plain cursor instead of the
             // attack one, and left out of actions.attackNearest. Only looks:
