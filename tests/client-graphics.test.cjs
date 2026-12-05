@@ -6,13 +6,20 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const runtimeModule = import('../patches/client/ExtensionRuntime.mjs');
 
-test('mods can read actor coordinate pairs on demand', async () => {
+test('mods can read actor coordinate pairs on demand and stop receiving them on disposal', async () => {
     const { createRuntime } = await runtimeModule;
     const runtime = createRuntime();
-    const { api } = runtime.scope('positions');
+    const scope = runtime.scope('positions');
+    const { api } = scope;
+    assert.ok(Object.isFrozen(api.actors));
     assert.deepEqual(api.actors.positions(), []);
-    runtime.configure({ actorPositions: () => [[3.5, 6]] });
-    assert.deepEqual(api.actors.positions(), [[3.5, 6]]);
+    let calls = 0;
+    runtime.configure({ actorPositions: () => { calls++; return [[3.5, 6], [12, 4.25]]; } });
+    assert.deepEqual(api.actors.positions(), [[3.5, 6], [12, 4.25]]);
+    assert.equal(calls, 1);
+    scope.dispose();
+    assert.deepEqual(api.actors.positions(), []);
+    assert.equal(calls, 1, 'disposed plugin does not query the bridge');
 });
 
 test('a pass is handed to the bridge checked, and removed when the plugin is disposed', async () => {

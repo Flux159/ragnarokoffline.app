@@ -432,15 +432,19 @@ export function createRuntime({ storage, report = (...args) => console.error(...
                     return freeze(copy(now));
                 },
             }),
+            // Loaded actors' [x, y] map coordinates on demand (players,
+            // monsters, NPCs and companions; no items, warps, ground effects,
+            // invisible triggers or vanishing entities, and no entity ids or
+            // references). Empty outside a map or after disposal.
+            actors: Object.freeze({
+                positions: () => (disposed ? [] : bridge.actorPositions?.() || []),
+            }),
             // A monster the player's party owns -- a pet the mod spawned for
             // a companion -- drawn with the plain cursor instead of the
             // attack one, and left out of actions.attackNearest. Only looks:
             // the server still decides what can be hit. Unmarked when the
             // plugin goes.
-            actors: Object.freeze({
-                            positions() { return disposed ? [] : bridge.actorPositions?.() || []; },
-                        }),
-                        monsters: Object.freeze({
+            monsters: Object.freeze({
                 friendlySupported: () => typeof bridge.markFriendly === 'function',
                 friendly(gid, on = true) {
                     if (disposed) throw new Error(`Plugin ${name} is disposed`);
