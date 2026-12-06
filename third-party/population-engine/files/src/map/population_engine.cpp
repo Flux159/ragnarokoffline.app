@@ -2151,6 +2151,23 @@ static uint32 pop_companion_party_threat(map_session_data *sd)
 	return 0;
 }
 
+/// RAGNAROKMAC: whether the companion can walk to the monster in one go, as unit_walktoxy allows it:
+/// a path of at most max_walk_path cells, and (OFFICIAL_WALKPATH) at most 14 when an obstacle
+/// stands between them. A monster it can't walk to that way it would only stand and look at.
+static bool pop_companion_can_walk_to(map_session_data *sd, block_list *bl)
+{
+	walkpath_data wpd = { 0 };
+	if (!path_search(&wpd, sd->m, sd->x, sd->y, bl->x, bl->y, 0, CELL_CHKNOPASS))
+		return false;
+	if (wpd.path_len > battle_config.max_walk_path)
+		return false;
+#ifdef OFFICIAL_WALKPATH
+	if (wpd.path_len > 14 && !path_search_long(nullptr, sd->m, sd->x, sd->y, bl->x, bl->y, CELL_CHKNOPASS))
+		return false;
+#endif
+	return true;
+}
+
 /// RAGNAROKMAC: how far from its owner a companion takes on a monster by itself (Attack mode).
 static constexpr int kCompanionCombatRadius = 12;
 
@@ -2212,8 +2229,12 @@ static uint32 pop_companion_combat_target(map_session_data *sd, map_session_data
 			const int owner_distance = distance_bl(owner, mob_bl);
 			if (owner_distance > kCompanionCombatRadius || owner_distance >= best_distance)
 				continue;
+			// RAGNAROKMAC: the radius is a straight line, so in a walled map a monster in the
+			// next corridor counted, and the companion set off round the walls for it while its
+			// owner walked on. Without a clear line it only takes one it can walk to.
 			if (!population_shell_check_target(sd, mob.mob_id) &&
-				!population_shell_check_target_for_movement(sd, mob.mob_id))
+				!(population_shell_check_target_for_movement(sd, mob.mob_id) &&
+				  pop_companion_can_walk_to(sd, mob_bl)))
 				continue;
 			best_id = mob.mob_id;
 			best_distance = owner_distance;
