@@ -277,6 +277,80 @@ folder in your antivirus and repair once more:
 %APPDATA%\Ragnarok Offline\nebula
 ```
 
+## The virtual machine disk is full, or "agent did not become healthy"
+
+The microVM uses two separate virtual disks inside your app data folder:
+
+- **`nebula/disks/rootfs.img` (1 GB)** — the guest Linux system and its internal logs (`/var/log`). **No characters, accounts, settings or mods live here.**
+- **`nebula/disks/data.img` (16 GB)** — the server container images **and** your character/account database. **Do not delete `data.img` unless you have a backup.**
+
+### 1. The VM will not start (`agent did not become healthy within 20s`)
+
+If virtualisation checks out on your machine and `nebula up` still fails with `agent did not become healthy within 20s`, the 1 GB guest root disk (`rootfs.img`) may have filled up with guest logs (such as `/var/log/vessel-agent.log`).
+
+You can reset just `rootfs.img` **without losing any characters, settings or mods**:
+
+1. **Quit Ragnarok Offline completely.** On Windows, open Task Manager and end any remaining `nebulad.exe` process; on macOS/Linux, make sure `nebulad` is no longer running.
+2. **Delete the `.guest-images` marker file** inside the `nebula` folder:
+   - **Windows:** `%APPDATA%\Ragnarok Offline\nebula\.guest-images` (paste `%APPDATA%\Ragnarok Offline\nebula` into File Explorer's address bar; enable **View → Show → Hidden items** if you do not see `.guest-images`)
+   - **macOS:** `~/Library/Application Support/Ragnarok Offline/nebula/.guest-images`
+   - **Linux:** `~/.local/share/Ragnarok Offline/nebula/.guest-images`
+3. **Reopen Ragnarok Offline.** It will display *"Updating the virtual machine image…"* for a few seconds and write a clean `rootfs.img` from the bundled image while leaving `data.img`, your saves, and your mods untouched.
+
+### 2. Freeing space on the 16 GB data disk (pruning old server images)
+
+The app automatically prunes untagged server images left behind by older updates on startup (since 1.4.7). If you upgraded from an earlier build or see `no space left on device` while loading images or running the server, you can inspect and prune unused images manually with the `docker-slim` tool the app already ships.
+
+The virtual machine needs to be running for these commands (start the app first, or run `nebula up` if the app will not start past image loading). Neither `image prune` nor `system prune` deletes your database volumes.
+
+**Windows (PowerShell):**
+
+```powershell
+$root = "$env:APPDATA\Ragnarok Offline"
+$env:NEBULA_HOME = "$root\nebula"
+# If the VM is stopped, start it first:
+# & "$root\runtime\bin\nebula.exe" up
+$port = (Get-Content "$env:NEBULA_HOME\run\docker.sock").Trim()
+$env:DOCKER_HOST = "tcp://127.0.0.1:$port"
+$dk = "$root\runtime\bin\docker-slim.exe"
+
+# See what is using space and list stored images
+& $dk system df
+& $dk images
+
+# Remove untagged images left by older app updates
+& $dk image prune -f
+
+# Also remove stopped containers (keeps your database volumes)
+& $dk system prune -f
+```
+
+**macOS and Linux (Terminal):**
+
+```sh
+# macOS; on Linux use "$HOME/.local/share/Ragnarok Offline"
+ROOT="$HOME/Library/Application Support/Ragnarok Offline"
+export NEBULA_HOME="$ROOT/nebula"
+# If the VM is stopped, start it first:
+# "$ROOT/runtime/bin/nebula" up
+export DOCKER_HOST="unix://$NEBULA_HOME/run/docker.sock"
+DK="$ROOT/runtime/bin/docker-slim"
+
+# See what is using space and list stored images
+"$DK" system df
+"$DK" images
+
+# Remove untagged images left by older app updates
+"$DK" image prune -f
+
+# Also remove stopped containers (keeps your database volumes)
+"$DK" system prune -f
+```
+
+If `& $dk images` (or `"$DK" images`) still shows old images that were not removed, you can delete a specific unused one by its image ID with `docker-slim rmi <image-id>` (the engine refuses to remove an image that a running container still uses).
+
+If `data.img` is still out of space after pruning, back up your world with **Settings → Save data → Back up everything…**, quit the app, delete the app data folder (see [Starting over](ADVANCED_FEATURES.md#starting-over)), reopen the app, and restore your backup.
+
 ## `ragnarok` / `ragnarok` does not work on the very first login
 
 **Close the app and open it again**, then log in. This has fixed it for everyone

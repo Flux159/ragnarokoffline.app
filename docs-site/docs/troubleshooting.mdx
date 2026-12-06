@@ -14,6 +14,30 @@ full walkthrough is in
 start its own server even with its own data folder. Quit the first and let it
 finish quitting.
 
+## The virtual machine disk is full, or "agent did not become healthy"
+
+The microVM has two virtual disks inside the app's data folder: `nebula/disks/rootfs.img`
+(1 GB, guest OS and internal logs — no save data) and `nebula/disks/data.img` (16 GB,
+container images and your character database).
+
+**If startup fails with `agent did not become healthy within 20s`:** the 1 GB guest root
+disk may have filled with internal logs. You can reset it without losing characters,
+settings or mods:
+
+1. Quit Ragnarok Offline completely (on Windows, end any leftover `nebulad.exe` in Task Manager).
+2. Delete the hidden marker file `nebula/.guest-images` in the app's data folder
+   (`%APPDATA%\Ragnarok Offline\nebula\.guest-images` on Windows,
+   `~/Library/Application Support/Ragnarok Offline/nebula/.guest-images` on macOS,
+   `~/.local/share/Ragnarok Offline/nebula/.guest-images` on Linux).
+3. Reopen Ragnarok Offline — it will reinstall a clean `rootfs.img` automatically and
+   leave `data.img` and your saves untouched.
+
+**If the 16 GB data disk runs low on space:** the app prunes old server images on startup
+automatically, or you can run `docker-slim image prune -f` and `docker-slim system prune -f`
+manually (which keep your database volumes). Copy-paste commands for Windows PowerShell,
+macOS and Linux are in
+[TROUBLESHOOTING.md](https://github.com/Flux159/ragnarokoffline.app/blob/main/docs/TROUBLESHOOTING.md#the-virtual-machine-disk-is-full-or-agent-did-not-become-healthy).
+
 ## Windows calls it a trojan
 
 **`Trojan:Win32/Bearfoos.B!ml` is not the name of a file.** It is Microsoft
