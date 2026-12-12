@@ -1,7 +1,6 @@
 // The only adapter between the versioned plugin API and roBrowser internals.
 // Imported by Online, never by GUIComponent or NetworkManager (avoids cycles).
 import Runtime, { hitDamage } from './ExtensionRuntime.mjs';
-import { actorPositions as collectActorPositions } from './ActorPositions.mjs';
 import { install as installAgentHook } from './AgentHook.mjs';
 import * as Graphics from './GraphicsPasses.mjs';
 import * as Gltf from './GltfModels.mjs';
@@ -278,10 +277,26 @@ function markFriendly(gid, on) {
 const isFriendly = entity => Boolean(entity && entity.objecttype === Entity.TYPE_MOB && friendlyMonsters.has(entity.GID));
 
 // --- Loaded actor positions ------------------------------------------------
-// Both queries use the same actor filters and require an active map.
+// Map-coordinate pairs for api.actors.positions(): visible players, monsters,
+// NPCs and companions, excluding items, warps, ground effects, invisible
+// trigger NPCs (jobs 111 and 139) and vanishing entities.
+const ACTOR_TYPES = new Set([Entity.TYPE_PC, Entity.TYPE_DISGUISED, Entity.TYPE_MOB,
+    Entity.TYPE_NPC, Entity.TYPE_NPC2, Entity.TYPE_NPC_ABR, Entity.TYPE_NPC_BIONIC,
+    Entity.TYPE_PET, Entity.TYPE_HOM, Entity.TYPE_MERC, Entity.TYPE_ELEM, Entity.TYPE_WUG, Entity.TYPE_FALCON]);
 function actorPositions(typed = false) {
-    if (!Session.Entity || !Runtime.movement.snapshot().active) return [];
-    return collectActorPositions(Entity, EntityManager, Session.Entity, isFriendly, typed);
+    const positions = [];
+    if (!Session.Entity || !Runtime.movement.snapshot().active) return positions;
+    EntityManager.forEach(entity => {
+        if (entity.remove_tick || !ACTOR_TYPES.has(entity.objecttype)) return;
+        if ((entity.objecttype === Entity.TYPE_NPC || entity.objecttype === Entity.TYPE_NPC2) &&
+            (entity._job === 111 || entity._job === 139)) return;
+        const p = entity.position;
+        if (!Number.isFinite(p?.[0]) || !Number.isFinite(p[1])) return;
+        positions.push(typed
+            ? { x: p[0], y: p[1], objecttype: entity.objecttype, isSelf: entity === Session.Entity }
+            : [p[0], p[1]]);
+    });
+    return positions;
 }
 
 // Send an @command the way the chat box does for the player's own input: a

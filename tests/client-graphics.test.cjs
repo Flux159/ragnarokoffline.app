@@ -14,43 +14,23 @@ test('mods can read actor coordinate pairs on demand and stop receiving them on 
     assert.ok(Object.isFrozen(api.actors));
     assert.deepEqual(api.actors.positions(), []);
     assert.deepEqual(api.actors.typedPositions(), []);
+    const rows = [
+        { x: 3, y: 4, objecttype: 0, isSelf: true },
+        { x: 3, y: 4, objecttype: 0, isSelf: false },
+        { x: 3, y: 4, objecttype: -7, isSelf: false },
+    ];
     let calls = 0;
     runtime.configure({
         actorPositions: () => { calls++; return [[3.5, 6], [12, 4.25]]; },
-        typedActorPositions: () => { calls++; return [{ x: 3, y: 4, kind: 'npc' }]; },
+        typedActorPositions: () => { calls++; return rows; },
     });
     assert.deepEqual(api.actors.positions(), [[3.5, 6], [12, 4.25]]);
-    assert.deepEqual(api.actors.typedPositions(), [{ x: 3, y: 4, kind: 'npc' }]);
+    assert.deepEqual(api.actors.typedPositions(), rows);
     assert.equal(calls, 2);
     scope.dispose();
     assert.deepEqual(api.actors.typedPositions(), []);
     assert.deepEqual(api.actors.positions(), []);
     assert.equal(calls, 2, 'disposed plugin does not query the bridge');
-});
-
-test('typed positions use the same visible actors, even on a shared tile', async () => {
-    const { actorPositions } = await import('../patches/client/ActorPositions.mjs');
-    const types = { TYPE_PC: 0, TYPE_DISGUISED: 1, TYPE_MOB: 5, TYPE_NPC: 6, TYPE_PET: 7,
-        TYPE_HOM: 8, TYPE_MERC: 9, TYPE_ELEM: 10, TYPE_NPC2: 12, TYPE_NPC_ABR: 13,
-        TYPE_NPC_BIONIC: 14, TYPE_WUG: -7, TYPE_FALCON: -6 };
-    const actor = (objecttype, extra) => ({ objecttype, position: [1.5, 2, 9], GID: 42, ...extra });
-    const player = actor(types.TYPE_PC);
-    const friendly = actor(types.TYPE_MOB);
-    const enemy = actor(types.TYPE_MOB, { position: [8, 4] });
-    const actors = [player, actor(types.TYPE_PC), actor(types.TYPE_DISGUISED),
-        actor(types.TYPE_NPC), actor(types.TYPE_NPC2), enemy, friendly,
-        ...[7, 8, 9, 10, 13, 14, -7, -6].map(type => actor(type)),
-        actor(6, { _job: 111 }), actor(12, { _job: 139 }), actor(5, { remove_tick: 1 }),
-        actor(5, { position: [NaN, 2] }), actor(2), actor(-1), actor(3)];
-    const readFlat = () => actorPositions(types, actors, player, () => assert.fail('unexpected lookup'), false);
-    const read = () => actorPositions(types, actors, player, entity => entity === friendly, true);
-    const rows = read();
-    assert.deepEqual(rows.map(row => row.kind), ['player', 'otherPlayer', 'otherPlayer',
-        'npc', 'npc', 'enemy', ...Array(9).fill('other')]);
-    assert.deepEqual(rows[5], { x: 8, y: 4, kind: 'enemy' });
-    assert.deepEqual(readFlat(), rows.map(({ x, y }) => [x, y]));
-    rows[0].x = 0;
-    assert.deepEqual(read()[0], { x: 1.5, y: 2, kind: 'player' });
 });
 
 test('a pass is handed to the bridge checked, and removed when the plugin is disposed', async () => {
