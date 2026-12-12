@@ -438,6 +438,7 @@ export function createRuntime({ storage, report = (...args) => console.error(...
             // references). Empty outside a map or after disposal.
             actors: Object.freeze({
                 positions: () => (disposed ? [] : bridge.actorPositions?.() || []),
+                typedPositions: () => (disposed ? [] : bridge.typedActorPositions?.() || []),
             }),
             // A monster the player's party owns -- a pet the mod spawned for
             // a companion -- drawn with the plain cursor instead of the
