@@ -2629,10 +2629,17 @@ api.graphics.hook({
 | `ctx` | `gl`, `modelView`, `projection`, `fog`, `light`, `tick`, `player` (position), `lightmap`, and `drawScene(view, projection)` (sky, ground and models again, depth tested, into whatever is bound), `drawModelsDepth(program)` (the models with your program: `aPosition`, `aTextureCoord`), `restoreTarget()`, `createProgram(vertex, fragment)` |
 | `init(gl, map)` | `map`: `name`, `width`, `height`; per ground cell `cellTexture`, `cellHeights`, `cellUv`; `textureNames`; `groundTextures()` (atlas, lightmap); `water()` (mesh, animation frames, waves, level; `null` without water); `altitude` (`cellType`, `cellHeight`, `TYPE`); `lights` |
 | `light(light)` | return `{ ambient: [r,g,b], diffuse: [r,g,b] }` to light this frame with a sun and sky of your own (a warmer sun, a cooler sky), `null` for the map's |
+| `actorColor(actor)` | Return an RGB multiplier such as `[1, 0.8, 0.6]` for this actor's main sprite layers or `null` to leave them alone. Read `actor.position` (map x, y, height), `actor.objecttype` (native number) and `actor.isSelf` from the frozen snapshot. |
 | `free(gl)` | delete every buffer, texture, program and framebuffer you made: the map is going away, or your mod is |
 
 A hook that throws is taken out (and freed), and says so in the console; it
 never takes the frame down. Hooks go with the mod that added them.
+
+Check `api.graphics.actorColorSupported?.()` for renderer support. The client
+calls `actorColor` once per actor draw. Keep it synchronous and cheap. Valid
+RGB multipliers from different mods multiply channel by channel. The hook
+preserves alpha and skips shadow layers, additive glows, trails and separate
+effects. It does not recolor 3D models or identify individual actors by ID.
 
 Lighting per map, for instance -- warm in the fields, the map's own
 underground:
