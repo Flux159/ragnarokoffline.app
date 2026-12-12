@@ -13,24 +13,23 @@ test('mods can read actor coordinate pairs on demand and stop receiving them on 
     const { api } = scope;
     assert.ok(Object.isFrozen(api.actors));
     assert.deepEqual(api.actors.positions(), []);
-    assert.deepEqual(api.actors.typedPositions(), []);
-    const rows = [
-        { x: 3, y: 4, objecttype: 0, isSelf: true },
-        { x: 3, y: 4, objecttype: 0, isSelf: false },
-        { x: 3, y: 4, objecttype: -7, isSelf: false },
-    ];
     let calls = 0;
-    runtime.configure({
-        actorPositions: () => { calls++; return [[3.5, 6], [12, 4.25]]; },
-        typedActorPositions: () => { calls++; return rows; },
-    });
-    assert.deepEqual(api.actors.positions(), [[3.5, 6], [12, 4.25]]);
-    assert.deepEqual(api.actors.typedPositions(), rows);
-    assert.equal(calls, 2);
+    runtime.configure({ actorPositions: () => {
+        calls++;
+        return [
+            Object.assign([3.5, 6], { objecttype: 0, isSelf: true }),
+            Object.assign([3.5, 6], { objecttype: 0, isSelf: false }),
+            Object.assign([12, 4.25], { objecttype: -7, isSelf: false }),
+        ];
+    } });
+    const pairs = api.actors.positions();
+    assert.deepEqual(pairs.map(([x, y]) => [x, y]), [[3.5, 6], [3.5, 6], [12, 4.25]]);
+    assert.deepEqual(pairs.map(p => [p.objecttype, p.isSelf]), [[0, true], [0, false], [-7, false]]);
+    assert.ok(pairs.every(p => p.length === 2));
+    assert.equal(calls, 1);
     scope.dispose();
-    assert.deepEqual(api.actors.typedPositions(), []);
     assert.deepEqual(api.actors.positions(), []);
-    assert.equal(calls, 2, 'disposed plugin does not query the bridge');
+    assert.equal(calls, 1, 'disposed plugin does not query the bridge');
 });
 
 test('a pass is handed to the bridge checked, and removed when the plugin is disposed', async () => {

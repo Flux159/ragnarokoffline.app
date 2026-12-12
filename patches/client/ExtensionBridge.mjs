@@ -283,7 +283,7 @@ const isFriendly = entity => Boolean(entity && entity.objecttype === Entity.TYPE
 const ACTOR_TYPES = new Set([Entity.TYPE_PC, Entity.TYPE_DISGUISED, Entity.TYPE_MOB,
     Entity.TYPE_NPC, Entity.TYPE_NPC2, Entity.TYPE_NPC_ABR, Entity.TYPE_NPC_BIONIC,
     Entity.TYPE_PET, Entity.TYPE_HOM, Entity.TYPE_MERC, Entity.TYPE_ELEM, Entity.TYPE_WUG, Entity.TYPE_FALCON]);
-function actorPositions(typed = false) {
+function actorPositions() {
     const positions = [];
     if (!Session.Entity || !Runtime.movement.snapshot().active) return positions;
     EntityManager.forEach(entity => {
@@ -292,9 +292,10 @@ function actorPositions(typed = false) {
             (entity._job === 111 || entity._job === 139)) return;
         const p = entity.position;
         if (!Number.isFinite(p?.[0]) || !Number.isFinite(p[1])) return;
-        positions.push(typed
-            ? { x: p[0], y: p[1], objecttype: entity.objecttype, isSelf: entity === Session.Entity }
-            : [p[0], p[1]]);
+        const pair = [p[0], p[1]];
+        pair.objecttype = entity.objecttype;
+        pair.isSelf = entity === Session.Entity;
+        positions.push(pair);
     });
     return positions;
 }
@@ -437,7 +438,6 @@ export function init() {
             Network.sendPacket(packet);
         },
         actorPositions,
-        typedActorPositions: () => actorPositions(true),
         snapshot() {
             const player = Session.Entity;
             const target = EntityManager.getFocusEntity();
