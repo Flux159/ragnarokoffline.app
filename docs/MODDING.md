@@ -2665,9 +2665,13 @@ if (api.graphics.actorShadowsSupported?.()) {
 ```
 
 - `mode` is `'projected'` (default), `'classic'` (original drop shadow) or
-  `'off'`. Projected shadows use RGB `color` (default black, each channel
+  `'off'`. Projected shadows use RGB `color` (each channel
   0–1), `opacity` (0–1, default 0.32) and `length` (above 0 through 4,
   default 1). The renderer limits grazing angles.
+  Without a color override the tint follows current ground ambient light
+  after lighting hooks, including the map environment multiplier. The tint
+  multiplies the receiving surface at the selected opacity. Black darkens
+  all channels equally, white leaves the receiver unchanged.
 - `directional.toward` points toward the source in world coordinates
   (negative Y is up). Use `directional: null` for local lights only.
   `points` accepts up to 16 world positions with positive radii.
