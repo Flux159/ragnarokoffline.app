@@ -2646,7 +2646,7 @@ api.graphics.hook({ name: 'Sunlight', light: () => sun });
 ```
 
 **Actor shadows.** With sprite batching enabled the client projects animated
-sprite silhouettes away from the map light. A mod can override individual
+sprite silhouettes away from the directional light and local map lights. A mod can override individual
 settings once per frame after the models stage. Check support on older builds.
 
 ```js
@@ -2655,7 +2655,7 @@ if (api.graphics.actorShadowsSupported?.()) {
         name: 'Moonlight',
         actorShadows() {
             return {
-                color: [0.05, 0.08, 0.16], opacity: 0.4, length: 1.2,
+                color: [0.05, 0.08, 0.16], opacity: 0.4, length: 1.2, maxShadows: 2,
                 directional: { toward: [1, -2, 0], strength: 0.6 },
                 points: [{ world: [80, -5, 65], radius: 12, strength: 1 }],
             };
@@ -2674,13 +2674,17 @@ if (api.graphics.actorShadowsSupported?.()) {
   all channels equally, white leaves the receiver unchanged.
 - `directional.toward` points toward the source in world coordinates
   (negative Y is up). Use `directional: null` for local lights only.
-  `points` accepts up to 16 world positions with positive radii.
-  Strength is 0–1, default 1. Each actor selects the strongest usable
-  source after distance attenuation. Near-vertical sources lose priority
-  as horizontal distance falls from 25% to 4% of height above the actor.
-  The current source receives a 10% preference during selection only.
-  Neither adjustment affects opacity. Large projection changes crossfade
-  over 200 ms. Shadow edges soften with distance from the feet.
+  `points` accepts up to 16 world positions with positive radii. Supplying
+  an array replaces the map's point lights. An empty array disables them.
+  Strength is 0–1, default 1.
+- `maxShadows` is an integer from 1 to 3, default 3. This caps the total
+  simultaneous projections per actor, including the directional light and
+  transitions. The strongest sources win after distance attenuation.
+  Near-vertical sources lose priority and lights within about 20 degrees
+  of each other share one direction. Weaker projections fade out and
+  strong projections share opacity to limit dark overlap. Changing sources
+  crossfade over 200 ms when space is available. At the limit one slot
+  fades out and back in. Edges soften with distance from the feet.
   Use `mode: 'off'` to suppress the classic fallback for overhead or
   absent lights and unbatched rendering.
 - Return a partial object or `null` to defer. Each frame starts with the
