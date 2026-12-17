@@ -2675,11 +2675,14 @@ if (api.graphics.actorShadowsSupported?.()) {
 - `directional.toward` points toward the source in world coordinates
   (negative Y is up). Use `directional: null` for local lights only.
   `points` accepts up to 16 world positions with positive radii.
-  Strength is 0–1, default 1. Each actor selects the strongest source
-  after distance attenuation. The current source receives a 10% preference
-  during selection only. Large projection changes crossfade over 200 ms.
-  Shadow edges soften with distance from the feet. Use `mode: 'off'` to suppress the classic
-  fallback for overhead or absent lights and unbatched rendering.
+  Strength is 0–1, default 1. Each actor selects the strongest usable
+  source after distance attenuation. Near-vertical sources lose priority
+  as horizontal distance falls from 25% to 4% of height above the actor.
+  The current source receives a 10% preference during selection only.
+  Neither adjustment affects opacity. Large projection changes crossfade
+  over 200 ms. Shadow edges soften with distance from the feet.
+  Use `mode: 'off'` to suppress the classic fallback for overhead or
+  absent lights and unbatched rendering.
 - Return a partial object or `null` to defer. Each frame starts with the
   map defaults. Later hooks win per supplied field. Invalid fields are
   ignored. Removing a hook restores the remaining settings next frame.
