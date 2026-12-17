@@ -11,7 +11,7 @@
 #   name              url                                                commit                                    branch
 roBrowserLegacy   https://github.com/Flux159/roBrowserLegacy.git   85e03aaa7f3391e1bb94a7ea94cb64abab948521  ragnarokoffline
 ROenglishRE       https://github.com/llchrisll/ROenglishRE.git     66cdfec631603fda6a90ba4bbe26ab07b5204c84
-rathena           https://github.com/Flux159/rathena.git           7bc80bf89d898763ff2e976810b342eb658897ab  ragnarokoffline
+rathena           https://github.com/Flux159/rathena.git           23481123bca34d19021810a3bb5dcaaba1b6daf5  ragnarokoffline
 #
 # The upstream commit our rAthena fork is based on, without our fixes. Only the
 # diagnostics in test.yml fetch it, to show each bug a fix commit addresses is
