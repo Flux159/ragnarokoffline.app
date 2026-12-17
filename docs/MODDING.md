@@ -2677,7 +2677,9 @@ if (api.graphics.actorShadowsSupported?.()) {
   `points` accepts up to 16 world positions with positive radii. Supplying
   an array replaces the map's point lights. An empty array disables them.
   Strength is 0–1, default 1.
-- `maxShadows` is an integer from 1 to 3, default 3. This caps the total
+- `maxShadows` is an integer from 1 to 3. Vanilla uses one shadow. A mod
+  may opt into two or three. Removing the override restores the prior limit.
+  This caps the total
   simultaneous projections per actor, including the directional light and
   transitions. The strongest sources win after distance attenuation.
   Near-vertical sources lose priority and lights within about 20 degrees
