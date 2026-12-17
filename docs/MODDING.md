@@ -2645,6 +2645,39 @@ api.on('map:enter', ({ name }) => {
 api.graphics.hook({ name: 'Sunlight', light: () => sun });
 ```
 
+**Actor shadows.** With sprite batching enabled the client projects animated
+sprite silhouettes away from the map light. A mod can override individual
+settings once per frame after the models stage. Check support on older builds.
+
+```js
+if (api.graphics.actorShadowsSupported?.()) {
+    api.graphics.hook({
+        name: 'Moonlight',
+        actorShadows() {
+            return {
+                color: [0.05, 0.08, 0.16], opacity: 0.4, length: 1.2,
+                directional: { toward: [1, -2, 0], strength: 0.6 },
+                points: [{ world: [80, -5, 65], radius: 12, strength: 1 }],
+            };
+        },
+    });
+}
+```
+
+- `mode` is `'projected'` (default), `'classic'` (original drop shadow) or
+  `'off'`. Projected shadows use RGB `color` (default black, each channel
+  0–1), `opacity` (0–1, default 0.32) and `length` (above 0 through 4,
+  default 1). The renderer limits grazing angles.
+- `directional.toward` points toward the source in world coordinates
+  (negative Y is up). Use `directional: null` for local lights only.
+  `points` accepts up to 16 world positions with positive radii.
+  Strength is 0–1, default 1. Each actor uses the strongest source
+  after distance attenuation. Use `mode: 'off'` to suppress the classic
+  fallback for overhead or absent lights and unbatched rendering.
+- Return a partial object or `null` to defer. Each frame starts with the
+  map defaults. Later hooks win per supplied field. Invalid fields are
+  ignored. Removing a hook restores the remaining settings next frame.
+
 **glTF models in place of the map's.** `api.models.replace` draws a glTF
 2.0 model (`.glb`, or `.gltf` with its files beside it) wherever a map
 places one of the client's own models:

@@ -511,6 +511,7 @@ export function init() {
         // Graphics passes (api.graphics); GraphicsPasses.mjs.
         registerPass: Graphics.registerPass,
         graphicsHook: Graphics.hook,
+        actorShadowsSupported: Graphics.actorShadowsSupported,
         replaceModels: Gltf.replace,
         // Plugin windows, item tables, server requests (PluginWindows.mjs).
         createWindow: Windows.createWindow,
