@@ -2666,7 +2666,7 @@ if (api.graphics.actorShadowsSupported?.()) {
 
 - `mode` is `'projected'` (default), `'classic'` (original drop shadow) or
   `'off'`. Projected shadows use RGB `color` (each channel
-  0–1), `opacity` (0–1, default 0.32) and `length` (above 0 through 4,
+  0–1), `opacity` (0–1, default 0.6) and `length` (above 0 through 4,
   default 1). The renderer limits grazing angles.
   Without a color override the tint follows current ground ambient light
   after lighting hooks, including the map environment multiplier. The tint
@@ -2675,8 +2675,10 @@ if (api.graphics.actorShadowsSupported?.()) {
 - `directional.toward` points toward the source in world coordinates
   (negative Y is up). Use `directional: null` for local lights only.
   `points` accepts up to 16 world positions with positive radii.
-  Strength is 0–1, default 1. Each actor uses the strongest source
-  after distance attenuation. Use `mode: 'off'` to suppress the classic
+  Strength is 0–1, default 1. Each actor selects the strongest source
+  after distance attenuation. The current source receives a 10% preference
+  during selection only. Large projection changes crossfade over 200 ms.
+  Shadow edges soften with distance from the feet. Use `mode: 'off'` to suppress the classic
   fallback for overhead or absent lights and unbatched rendering.
 - Return a partial object or `null` to defer. Each frame starts with the
   map defaults. Later hooks win per supplied field. Invalid fields are
