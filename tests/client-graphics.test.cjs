@@ -74,6 +74,28 @@ test('map hooks go to the renderer named for their plugin, and are taken out wit
     assert.throws(() => scope.api.graphics.hook({}), /disposed/);
 });
 
+test('actor color uses the existing hook scope, binding and disposal', async () => {
+    const { createRuntime } = await runtimeModule;
+    const runtime = createRuntime();
+    const scope = runtime.scope('tint');
+    const { graphics } = scope.api;
+    assert.equal(graphics.actorColorSupported(), false);
+    let active;
+    runtime.configure({
+        actorColorSupported: () => true,
+        graphicsHook(hook) { active = hook; return () => { active = null; }; },
+    });
+    assert.equal(graphics.actorColorSupported(), true);
+    graphics.hook({
+        color: [0.2, 0.4, 1],
+        actorColor(actor) { return actor.isSelf ? this.color : null; },
+    });
+    assert.deepEqual(active.actorColor({ isSelf: true }), [0.2, 0.4, 1]);
+    assert.equal(active.actorColor({ isSelf: false }), null);
+    scope.dispose();
+    assert.equal(active, null);
+});
+
 test('what is not a shader is refused before it reaches the GPU', async () => {
     const { createRuntime } = await runtimeModule;
     const runtime = createRuntime();
