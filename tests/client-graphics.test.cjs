@@ -14,8 +14,18 @@ test('mods can read actor coordinate pairs on demand and stop receiving them on 
     assert.ok(Object.isFrozen(api.actors));
     assert.deepEqual(api.actors.positions(), []);
     let calls = 0;
-    runtime.configure({ actorPositions: () => { calls++; return [[3.5, 6], [12, 4.25]]; } });
-    assert.deepEqual(api.actors.positions(), [[3.5, 6], [12, 4.25]]);
+    runtime.configure({ actorPositions: () => {
+        calls++;
+        return [
+            Object.assign([3.5, 6], { objecttype: 0, isSelf: true }),
+            Object.assign([3.5, 6], { objecttype: 0, isSelf: false }),
+            Object.assign([12, 4.25], { objecttype: -7, isSelf: false }),
+        ];
+    } });
+    const pairs = api.actors.positions();
+    assert.deepEqual(pairs.map(([x, y]) => [x, y]), [[3.5, 6], [3.5, 6], [12, 4.25]]);
+    assert.deepEqual(pairs.map(p => [p.objecttype, p.isSelf]), [[0, true], [0, false], [-7, false]]);
+    assert.ok(pairs.every(p => p.length === 2));
     assert.equal(calls, 1);
     scope.dispose();
     assert.deepEqual(api.actors.positions(), []);

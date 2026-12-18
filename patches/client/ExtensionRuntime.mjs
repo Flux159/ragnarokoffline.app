@@ -432,7 +432,7 @@ export function createRuntime({ storage, report = (...args) => console.error(...
                     return freeze(copy(now));
                 },
             }),
-            // Loaded actors' [x, y] map coordinates on demand (players,
+            // [x, y] pairs with objecttype and isSelf on demand (players,
             // monsters, NPCs and companions; no items, warps, ground effects,
             // invisible triggers or vanishing entities, and no entity ids or
             // references). Empty outside a map or after disposal.
