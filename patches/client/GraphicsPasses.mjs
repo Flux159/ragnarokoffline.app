@@ -249,6 +249,10 @@ export function hook(spec) {
     return MapHooks.register(spec);
 }
 
+export function actorShadowsSupported() {
+    return typeof MapHooks?.actorShadows === 'function';
+}
+
 /** The map's point lights, for a plugin that wants them itself. */
 export function mapLights() {
 	const scene = PostProcess.scene;
