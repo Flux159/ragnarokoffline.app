@@ -2565,7 +2565,7 @@ It is a supported interface, not a sandbox for untrusted JavaScript.
 | `api.input.suspend()` | Suspend movement while showing a plugin dialog. Returns an idempotent release function, also released at disposal. |
 | `api.actions.perform(name, payload)` | Native actions: `attack`, `target` (toggle auto-target), `interact`, `pickup`, `menu` (game options), `shortcut` with `{ index: 0…35 }`, `shortcut:assign` and `storage:transfer` (below), or `window` with an allowed `{ name }`. Returns whether the action was dispatched, not whether the server accepted it. |
 | `api.targeting.pick({ type, label })` | Raises the client's own target cursor and resolves to a frozen `{ classId, gid, name, kind }` for what the player clicks, or `null` for ESC, empty ground, a client too old to offer it, or the player starting a skill of their own (their action wins). `type` is `mob` (default), `player` or `any`; NPCs cannot be picked. One pick at a time: a new one cancels the last, and so does disposal. |
-| `api.actors.positions()` | On demand, returns fresh `[x, y]` map-coordinate pairs for visible players, monsters, NPCs and companions currently loaded on the map (not items, warps, ground effects, invisible triggers or vanishing entities), in the same units as the player position. No entity references or IDs. Empty outside a map or after disposal. Absent in an older app. |
+| `api.actors.positions()` | On demand, returns fresh `[x, y]` map-coordinate pairs for visible players, monsters, NPCs and companions currently loaded on the map (not items, warps, ground effects, invisible triggers or vanishing entities), in the same units as the player position. Each pair also has `pair.objecttype` (the client's native numeric type) and `pair.isSelf` (true only for the local player). Older clients omit these properties. Array destructuring and JSON still give just the coordinates. No entity references or IDs. Empty outside a map or after disposal. Absent in an older app. |
 | `api.monsters.friendly(gid, on)` / `.friendlySupported()` | A monster the player's party owns, such as a mod's pet: the plain cursor over it instead of the attack one, and left out of `api.actions.attackNearest()`. Looks only; the server decides what can be hit. Unmarked when the plugin goes. See [below](#a-partys-own-monsters--apimonstersfriendly). Absent in an older app. |
 | `api.server.command(text)` | Sends an `@` or `#` command as if the player had typed it in chat, so the server allows exactly what the player's group allows. Anything else is refused; returns whether it was sent. |
 | `api.graphics.registerPass({ name, fragment, uniforms, enabled })` | A full-screen GLSL pass over each frame, after bloom and before anti-aliasing. Returns a function that removes it; it also goes when the plugin does. See [Graphics passes](#graphics-passes). |
@@ -2579,6 +2579,11 @@ It is a supported interface, not a sandbox for untrusted JavaScript.
 | `api.screens.replace(screen, hook)` / `.stage(canvas)` / `.image(path)` | Draw the login screen, server list, character select or character creation yourself. See [below](#the-screens-before-the-game--apiscreens). |
 | `api.account.status()` / `.remember()` / `.resume()` / `.forget()` | A remembered login the page never holds, traded for a one-time login token. See [below](#leaving-the-game-and-remembered-logins--exit-and-apiaccount). |
 | `api.host.request(path, { method, body, timeout })` | Ask this mod's own [host route](#host-routes), on the host's computer, from the host's window or an invited friend's alike. Resolves `{ status, type, body, data }` for every answer (`data` is the parsed JSON, or `null`); rejects only when nothing answered. Absent in an older app. |
+
+For `api.actors.positions()`, the native `objecttype` values are WUG (-7), FALCON (-6),
+PC (0), DISGUISED (1), MOB (5), NPC (6), PET (7), HOM (8), MERC (9), ELEM (10),
+NPC2 (12), NPC_ABR (13) and NPC_BIONIC (14). Check `pair.objecttype !== undefined`
+for support since PC is zero.
 
 ### Graphics passes
 
