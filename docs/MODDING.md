@@ -2635,6 +2635,7 @@ api.graphics.hook({
 | `init(gl, map)` | `map`: `name`, `width`, `height`; per ground cell `cellTexture`, `cellHeights`, `cellUv`; `textureNames`; `groundTextures()` (atlas, lightmap); `water()` (mesh, animation frames, waves, level; `null` without water); `altitude` (`cellType`, `cellHeight`, `TYPE`); `lights` |
 | `light(light)` | return `{ ambient: [r,g,b], diffuse: [r,g,b] }` to light this frame with a sun and sky of your own (a warmer sun, a cooler sky), `null` for the map's |
 | `actorColor(actor)` | Return an RGB multiplier such as `[1, 0.8, 0.6]` for this actor's main sprite layers or `null` to leave them alone. Read `actor.position` (map x, y, height), `actor.objecttype` (native number) and `actor.isSelf` from the frozen snapshot. |
+| `actorShadows()` | Opt into or configure projected actor shadows for this frame (defaults to `'classic'`; return `{ mode: 'projected', ... }` to project animated silhouettes from map or custom lights). |
 | `free(gl)` | delete every buffer, texture, program and framebuffer you made: the map is going away, or your mod is |
 
 A hook that throws is taken out (and freed), and says so in the console; it
@@ -2657,9 +2658,11 @@ api.on('map:enter', ({ name }) => {
 api.graphics.hook({ name: 'Sunlight', light: () => sun });
 ```
 
-**Actor shadows.** With sprite batching enabled the client projects animated
-sprite silhouettes away from the directional light and local map lights. A mod can override individual
-settings once per frame after the models stage. Check support on older builds.
+**Actor shadows.** Projected actor shadows are opt-in: with no hook
+registered the client keeps the classic contact shadow with zero extra
+per-frame cost. With sprite batching enabled, a mod can opt in (`mode: 'projected'`)
+and configure shadow settings once per frame after the models stage. Check
+`api.graphics.actorShadowsSupported?.()` on older builds.
 
 ```js
 if (api.graphics.actorShadowsSupported?.()) {
@@ -2667,6 +2670,7 @@ if (api.graphics.actorShadowsSupported?.()) {
         name: 'Moonlight',
         actorShadows() {
             return {
+                mode: 'projected',
                 color: [0.05, 0.08, 0.16], opacity: 0.4, length: 1.2, maxShadows: 2,
                 directional: { toward: [1, -2, 0], strength: 0.6 },
                 points: [{ world: [80, -5, 65], radius: 12, strength: 1 }],
@@ -2676,10 +2680,10 @@ if (api.graphics.actorShadowsSupported?.()) {
 }
 ```
 
-- `mode` is `'projected'` (default), `'classic'` (original drop shadow) or
-  `'off'`. Projected shadows use RGB `color` (each channel
-  0–1), `opacity` (0–1, default 0.6) and `length` (above 0 through 4,
-  default 1). The renderer limits grazing angles.
+- `mode` is `'classic'` (default, original drop shadow), `'projected'`
+  (animated sprite silhouette) or `'off'`. Projected shadows use RGB `color`
+  (each channel 0–1), `opacity` (0–1, default 0.6) and `length` (above 0
+  through 4, default 1). The renderer limits grazing angles.
   Without a color override the tint follows current ground ambient light
   after lighting hooks, including the map environment multiplier. The tint
   multiplies the receiving surface at the selected opacity. Black darkens
@@ -2689,11 +2693,10 @@ if (api.graphics.actorShadowsSupported?.()) {
   `points` accepts up to 16 world positions with positive radii. Supplying
   an array replaces the map's point lights. An empty array disables them.
   Strength is 0–1, default 1.
-- `maxShadows` is an integer from 1 to 3. Vanilla uses one shadow. A mod
-  may opt into two or three. Removing the override restores the prior limit.
-  This caps the total
-  simultaneous projections per actor, including the directional light and
-  transitions. The strongest sources win after distance attenuation.
+- `maxShadows` is an integer from 1 to 3 (default 1). A mod may request two
+  or three; removing the override restores the prior limit. This caps the
+  total simultaneous projections per actor, including the directional light
+  and transitions. The strongest sources win after distance attenuation.
   Near-vertical sources lose priority and lights within about 20 degrees
   of each other share one direction. Weaker projections fade out and
   strong projections share opacity to limit dark overlap. Changing sources
@@ -2702,8 +2705,10 @@ if (api.graphics.actorShadowsSupported?.()) {
   Use `mode: 'off'` to suppress the classic fallback for overhead or
   absent lights and unbatched rendering.
 - Return a partial object or `null` to defer. Each frame starts with the
-  map defaults. Later hooks win per supplied field. Invalid fields are
-  ignored. Removing a hook restores the remaining settings next frame.
+  map defaults (`mode: 'classic'`). Later hooks win per supplied field.
+  Invalid fields are ignored. Removing a hook restores the remaining
+  settings next frame, and removing the last `actorShadows` hook restores
+  stock classic shadows with zero per-frame overhead.
 
 **glTF models in place of the map's.** `api.models.replace` draws a glTF
 2.0 model (`.glb`, or `.gltf` with its files beside it) wherever a map
