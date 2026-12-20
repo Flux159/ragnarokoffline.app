@@ -514,7 +514,12 @@ export function init() {
         markFriendly,
         // Graphics passes (api.graphics); GraphicsPasses.mjs.
         registerPass: Graphics.registerPass,
-        graphicsHook: Graphics.hook,
+        actorColorSupported: Graphics.actorColorSupported,
+        graphicsHook(spec) {
+            const tint = spec.actorColor;
+            if (tint) spec.actorColor = actor => ACTOR_TYPES.has(actor.objecttype) ? tint(actor) : null;
+            return Graphics.hook(spec);
+        },
         replaceModels: Gltf.replace,
         // Plugin windows, item tables, server requests (PluginWindows.mjs).
         createWindow: Windows.createWindow,
