@@ -106,6 +106,28 @@ test('actor color uses the existing hook scope, binding and disposal', async () 
     assert.equal(active, null);
 });
 
+test('actor shadow overrides are optional and removed on unload', async () => {
+    const { createRuntime } = await runtimeModule;
+    const runtime = createRuntime();
+    const scope = runtime.scope('example');
+    const graphics = scope.api.graphics;
+    assert.equal(graphics.actorShadowsSupported(), false);
+    let active;
+    runtime.configure({
+        actorShadowsSupported: () => true,
+        graphicsHook(spec) {
+            active = spec;
+            return () => { active = null; };
+        },
+    });
+    assert.equal(graphics.actorShadowsSupported(), true);
+    graphics.hook({ tint: [0.1, 0.2, 0.3], actorShadows() { return { mode: 'projected', color: this.tint }; } });
+    assert.deepEqual(active.actorShadows(), { mode: 'projected', color: [0.1, 0.2, 0.3] });
+    scope.dispose();
+    assert.equal(active, null);
+    assert.equal(graphics.actorShadowsSupported(), false);
+});
+
 test('what is not a shader is refused before it reaches the GPU', async () => {
     const { createRuntime } = await runtimeModule;
     const runtime = createRuntime();

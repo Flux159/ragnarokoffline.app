@@ -515,6 +515,7 @@ export function init() {
         // Graphics passes (api.graphics); GraphicsPasses.mjs.
         registerPass: Graphics.registerPass,
         actorColorSupported: Graphics.actorColorSupported,
+        actorShadowsSupported: Graphics.actorShadowsSupported,
         graphicsHook(spec) {
             const tint = spec.actorColor;
             if (tint) spec.actorColor = actor => ACTOR_TYPES.has(actor.objecttype) ? tint(actor) : null;

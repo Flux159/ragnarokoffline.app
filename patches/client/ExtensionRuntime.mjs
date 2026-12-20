@@ -216,17 +216,18 @@ export function createRuntime({ storage, report = (...args) => console.error(...
                 },
                 // Code that draws in the map renderer (MapHooks.js in the
                 // fork): { name, init(gl, map), render(stage, ctx),
-                // free(gl), light(light), actorColor(actor), replaces: ['water'] }. Taken out
-                // and freed with the plugin, and by the renderer if it throws.
+                // free(gl), light(light), actorColor(actor), actorShadows(),
+                // replaces: ['water'] }. Taken out and freed with the plugin,
+                // and by the renderer if it throws.
                 hook(spec) {
                     if (disposed) throw new Error(`Plugin ${name} is disposed`);
-                    if (!spec || typeof spec !== 'object') throw new TypeError('hook takes { name, init?, render?, free?, light?, actorColor?, replaces? }');
+                    if (!spec || typeof spec !== 'object') throw new TypeError('hook takes { name, init?, render?, free?, light?, actorColor?, actorShadows?, replaces? }');
                     const fn = key => (typeof spec[key] === 'function' ? spec[key].bind(spec) : undefined);
                     const replaces = Array.isArray(spec.replaces) ? spec.replaces.filter(stage => stage === 'water') : [];
                     const checked = {
                         name: `${name}: ${typeof spec.name === 'string' && spec.name ? spec.name.slice(0, 80) : 'hook'}`,
                         init: fn('init'), render: fn('render'), free: fn('free'), light: fn('light'),
-                        actorColor: fn('actorColor'), replaces,
+                        actorColor: fn('actorColor'), actorShadows: fn('actorShadows'), replaces,
                     };
                     if (typeof bridge.graphicsHook !== 'function') return () => {};
                     const remove = bridge.graphicsHook(checked);
@@ -234,6 +235,7 @@ export function createRuntime({ storage, report = (...args) => console.error(...
                 },
                 supported: () => Boolean(bridge.graphicsSupported?.()),
                 actorColorSupported: () => Boolean(bridge.actorColorSupported?.()),
+                actorShadowsSupported: () => !disposed && Boolean(bridge.actorShadowsSupported?.()),
                 lights: () => freeze(copy(bridge.mapLights?.() || [])),
             }),
             // Map models drawn as glTF/GLB instead (GltfModels.mjs): names of
