@@ -14,8 +14,18 @@ test('mods can read actor coordinate pairs on demand and stop receiving them on 
     assert.ok(Object.isFrozen(api.actors));
     assert.deepEqual(api.actors.positions(), []);
     let calls = 0;
-    runtime.configure({ actorPositions: () => { calls++; return [[3.5, 6], [12, 4.25]]; } });
-    assert.deepEqual(api.actors.positions(), [[3.5, 6], [12, 4.25]]);
+    runtime.configure({ actorPositions: () => {
+        calls++;
+        return [
+            Object.assign([3.5, 6], { objecttype: 0, isSelf: true }),
+            Object.assign([3.5, 6], { objecttype: 0, isSelf: false }),
+            Object.assign([12, 4.25], { objecttype: -7, isSelf: false }),
+        ];
+    } });
+    const pairs = api.actors.positions();
+    assert.deepEqual(pairs.map(([x, y]) => [x, y]), [[3.5, 6], [3.5, 6], [12, 4.25]]);
+    assert.deepEqual(pairs.map(p => [p.objecttype, p.isSelf]), [[0, true], [0, false], [-7, false]]);
+    assert.ok(pairs.every(p => p.length === 2));
     assert.equal(calls, 1);
     scope.dispose();
     assert.deepEqual(api.actors.positions(), []);
@@ -74,6 +84,28 @@ test('map hooks go to the renderer named for their plugin, and are taken out wit
     assert.throws(() => scope.api.graphics.hook({}), /disposed/);
 });
 
+test('actor color uses the existing hook scope, binding and disposal', async () => {
+    const { createRuntime } = await runtimeModule;
+    const runtime = createRuntime();
+    const scope = runtime.scope('tint');
+    const { graphics } = scope.api;
+    assert.equal(graphics.actorColorSupported(), false);
+    let active;
+    runtime.configure({
+        actorColorSupported: () => true,
+        graphicsHook(hook) { active = hook; return () => { active = null; }; },
+    });
+    assert.equal(graphics.actorColorSupported(), true);
+    graphics.hook({
+        color: [0.2, 0.4, 1],
+        actorColor(actor) { return actor.isSelf ? this.color : null; },
+    });
+    assert.deepEqual(active.actorColor({ isSelf: true }), [0.2, 0.4, 1]);
+    assert.equal(active.actorColor({ isSelf: false }), null);
+    scope.dispose();
+    assert.equal(active, null);
+});
+
 test('actor shadow overrides are optional and removed on unload', async () => {
     const { createRuntime } = await runtimeModule;
     const runtime = createRuntime();
@@ -89,8 +121,8 @@ test('actor shadow overrides are optional and removed on unload', async () => {
         },
     });
     assert.equal(graphics.actorShadowsSupported(), true);
-    graphics.hook({ tint: [0.1, 0.2, 0.3], actorShadows() { return { color: this.tint }; } });
-    assert.deepEqual(active.actorShadows(), { color: [0.1, 0.2, 0.3] });
+    graphics.hook({ tint: [0.1, 0.2, 0.3], actorShadows() { return { mode: 'projected', color: this.tint }; } });
+    assert.deepEqual(active.actorShadows(), { mode: 'projected', color: [0.1, 0.2, 0.3] });
     scope.dispose();
     assert.equal(active, null);
     assert.equal(graphics.actorShadowsSupported(), false);

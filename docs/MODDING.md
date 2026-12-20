@@ -2565,7 +2565,7 @@ It is a supported interface, not a sandbox for untrusted JavaScript.
 | `api.input.suspend()` | Suspend movement while showing a plugin dialog. Returns an idempotent release function, also released at disposal. |
 | `api.actions.perform(name, payload)` | Native actions: `attack`, `target` (toggle auto-target), `interact`, `pickup`, `menu` (game options), `shortcut` with `{ index: 0…35 }`, `shortcut:assign` and `storage:transfer` (below), or `window` with an allowed `{ name }`. Returns whether the action was dispatched, not whether the server accepted it. |
 | `api.targeting.pick({ type, label })` | Raises the client's own target cursor and resolves to a frozen `{ classId, gid, name, kind }` for what the player clicks, or `null` for ESC, empty ground, a client too old to offer it, or the player starting a skill of their own (their action wins). `type` is `mob` (default), `player` or `any`; NPCs cannot be picked. One pick at a time: a new one cancels the last, and so does disposal. |
-| `api.actors.positions()` | On demand, returns fresh `[x, y]` map-coordinate pairs for visible players, monsters, NPCs and companions currently loaded on the map (not items, warps, ground effects, invisible triggers or vanishing entities), in the same units as the player position. No entity references or IDs. Empty outside a map or after disposal. Absent in an older app. |
+| `api.actors.positions()` | On demand, returns fresh `[x, y]` map-coordinate pairs for visible players, monsters, NPCs and companions currently loaded on the map (not items, warps, ground effects, invisible triggers or vanishing entities), in the same units as the player position. Each pair also has `pair.objecttype` (the client's native numeric type) and `pair.isSelf` (true only for the local player). Older clients omit these properties. Array destructuring and JSON still give just the coordinates. No entity references or IDs. Empty outside a map or after disposal. Absent in an older app. |
 | `api.monsters.friendly(gid, on)` / `.friendlySupported()` | A monster the player's party owns, such as a mod's pet: the plain cursor over it instead of the attack one, and left out of `api.actions.attackNearest()`. Looks only; the server decides what can be hit. Unmarked when the plugin goes. See [below](#a-partys-own-monsters--apimonstersfriendly). Absent in an older app. |
 | `api.server.command(text)` | Sends an `@` or `#` command as if the player had typed it in chat, so the server allows exactly what the player's group allows. Anything else is refused; returns whether it was sent. |
 | `api.graphics.registerPass({ name, fragment, uniforms, enabled })` | A full-screen GLSL pass over each frame, after bloom and before anti-aliasing. Returns a function that removes it; it also goes when the plugin does. See [Graphics passes](#graphics-passes). |
@@ -2579,6 +2579,11 @@ It is a supported interface, not a sandbox for untrusted JavaScript.
 | `api.screens.replace(screen, hook)` / `.stage(canvas)` / `.image(path)` | Draw the login screen, server list, character select or character creation yourself. See [below](#the-screens-before-the-game--apiscreens). |
 | `api.account.status()` / `.remember()` / `.resume()` / `.forget()` | A remembered login the page never holds, traded for a one-time login token. See [below](#leaving-the-game-and-remembered-logins--exit-and-apiaccount). |
 | `api.host.request(path, { method, body, timeout })` | Ask this mod's own [host route](#host-routes), on the host's computer, from the host's window or an invited friend's alike. Resolves `{ status, type, body, data }` for every answer (`data` is the parsed JSON, or `null`); rejects only when nothing answered. Absent in an older app. |
+
+For `api.actors.positions()`, the native `objecttype` values are WUG (-7), FALCON (-6),
+PC (0), DISGUISED (1), MOB (5), NPC (6), PET (7), HOM (8), MERC (9), ELEM (10),
+NPC2 (12), NPC_ABR (13) and NPC_BIONIC (14). Check `pair.objecttype !== undefined`
+for support since PC is zero.
 
 ### Graphics passes
 
@@ -2629,10 +2634,17 @@ api.graphics.hook({
 | `ctx` | `gl`, `modelView`, `projection`, `fog`, `light`, `tick`, `player` (position), `lightmap`, and `drawScene(view, projection)` (sky, ground and models again, depth tested, into whatever is bound), `drawModelsDepth(program)` (the models with your program: `aPosition`, `aTextureCoord`), `restoreTarget()`, `createProgram(vertex, fragment)` |
 | `init(gl, map)` | `map`: `name`, `width`, `height`; per ground cell `cellTexture`, `cellHeights`, `cellUv`; `textureNames`; `groundTextures()` (atlas, lightmap); `water()` (mesh, animation frames, waves, level; `null` without water); `altitude` (`cellType`, `cellHeight`, `TYPE`); `lights` |
 | `light(light)` | return `{ ambient: [r,g,b], diffuse: [r,g,b] }` to light this frame with a sun and sky of your own (a warmer sun, a cooler sky), `null` for the map's |
+| `actorColor(actor)` | Return an RGB multiplier such as `[1, 0.8, 0.6]` for this actor's main sprite layers or `null` to leave them alone. Read `actor.position` (map x, y, height), `actor.objecttype` (native number) and `actor.isSelf` from the frozen snapshot. |
 | `free(gl)` | delete every buffer, texture, program and framebuffer you made: the map is going away, or your mod is |
 
 A hook that throws is taken out (and freed), and says so in the console; it
 never takes the frame down. Hooks go with the mod that added them.
+
+Check `api.graphics.actorColorSupported?.()` for renderer support. The client
+calls `actorColor` once per actor draw. Keep it synchronous and cheap. Valid
+RGB multipliers from different mods multiply channel by channel. The hook
+preserves alpha and skips shadow layers, additive glows, trails and separate
+effects. It does not recolor 3D models or identify individual actors by ID.
 
 Lighting per map, for instance -- warm in the fields, the map's own
 underground:

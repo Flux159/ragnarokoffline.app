@@ -249,6 +249,10 @@ export function hook(spec) {
     return MapHooks.register(spec);
 }
 
+export function actorColorSupported() {
+    return typeof MapHooks?.actorColor === 'function';
+}
+
 export function actorShadowsSupported() {
     return typeof MapHooks?.actorShadows === 'function';
 }

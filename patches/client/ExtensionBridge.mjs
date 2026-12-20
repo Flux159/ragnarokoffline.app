@@ -291,7 +291,11 @@ function actorPositions() {
         if ((entity.objecttype === Entity.TYPE_NPC || entity.objecttype === Entity.TYPE_NPC2) &&
             (entity._job === 111 || entity._job === 139)) return;
         const p = entity.position;
-        if (Number.isFinite(p?.[0]) && Number.isFinite(p[1])) positions.push([p[0], p[1]]);
+        if (!Number.isFinite(p?.[0]) || !Number.isFinite(p[1])) return;
+        const pair = [p[0], p[1]];
+        pair.objecttype = entity.objecttype;
+        pair.isSelf = entity === Session.Entity;
+        positions.push(pair);
     });
     return positions;
 }
@@ -510,8 +514,13 @@ export function init() {
         markFriendly,
         // Graphics passes (api.graphics); GraphicsPasses.mjs.
         registerPass: Graphics.registerPass,
-        graphicsHook: Graphics.hook,
+        actorColorSupported: Graphics.actorColorSupported,
         actorShadowsSupported: Graphics.actorShadowsSupported,
+        graphicsHook(spec) {
+            const tint = spec.actorColor;
+            if (tint) spec.actorColor = actor => ACTOR_TYPES.has(actor.objecttype) ? tint(actor) : null;
+            return Graphics.hook(spec);
+        },
         replaceModels: Gltf.replace,
         // Plugin windows, item tables, server requests (PluginWindows.mjs).
         createWindow: Windows.createWindow,
