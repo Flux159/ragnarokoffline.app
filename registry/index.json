@@ -844,6 +844,61 @@
       ]
     },
     {
+      "name": "falseworld",
+      "version": "",
+      "author": "DaggerHashimoto",
+      "description": "A full UI for the game. A quest tracker with kill counts and a route drawn on the ground, finished hunts claimed from the Quests window, all server commands as searchable buttons, and Warper and Kafra lists as map cards. Inventory, Equipment, Status, Skills, Storage, Party, chat, hotbar, minimap and character select are redrawn too, in six looks you switch in Settings. It also adds free travel: any player can warp to a quest's NPC, an open shop or a map from the World Map. Commands follow your account's own rights. Dynamic Item Info v0.8.1 or newer steps aside while this is on; update older versions, or the looks mix. Played on renewal; pre-renewal is allowed but untested in play.",
+      "homepage": "https://github.com/tonspri/falseworld",
+      "tags": [
+        "commands",
+        "minimap",
+        "quality-of-life",
+        "quest-tracker",
+        "quests",
+        "renewal",
+        "ui",
+        "warper"
+      ],
+      "icon": "images/icon.png",
+      "screenshots": [
+        "images/tracker.jpg",
+        "images/commands.jpg",
+        "images/warper.jpg",
+        "images/looks.jpg"
+      ],
+      "requires": {
+        "mods": [],
+        "era": "any",
+        "app": ""
+      },
+      "source": {
+        "github": "tonspri/falseworld",
+        "asset": "Falseworld-v*.zip"
+      },
+      "files": [
+        {
+          "path": "images/commands.jpg",
+          "sha256": "1d86298c0a2269177b23fa66e309677aca2b5cc7d5cfc71fe0105df463ba1fbe"
+        },
+        {
+          "path": "images/icon.png",
+          "sha256": "67b247cc57046b1836d2e2106b950fa1d1d013b979e658e0c15744f29833e46f"
+        },
+        {
+          "path": "images/looks.jpg",
+          "sha256": "1a660e9c70d57430ba8329b2c1d6e65b06414f57b6cba2998b76ffeba3f31622"
+        },
+        {
+          "path": "images/tracker.jpg",
+          "sha256": "6ecf794e92db5a38996aafb4ad054c7a5ac3af90f4ef24e53484d758df322d14"
+        },
+        {
+          "path": "images/warper.jpg",
+          "sha256": "f9659573e4b22025d26c75cb673c13d6cf5cb52caf5b919a1e57b2a4430927dc"
+        }
+      ]
+    },
+    {
       "name": "friendlier-refine",
       "version": "1.0.0",
       "author": "BlaXun",
