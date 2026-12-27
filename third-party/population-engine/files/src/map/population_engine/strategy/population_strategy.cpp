@@ -3779,6 +3779,15 @@ static const char *leave_ground(Turn &t, const Rule &rule, bool &clear)
 	std::sort(cells.begin(), cells.end());
 	if (!population_shell_can_emit_movement(sd, MovementOwner::Combat, "strategy:leave"))
 		return nullptr;
+	// RAGNAROKMAC: the first few free cells may all be in trigger range
+	// or behind a trap. Find a reachable exit before trying the usual walk.
+	CompanionTraps traps(sd);
+	int16 tx, ty;
+	if (traps.route([&](int x, int y) {
+		return std::max(std::abs(x - sd->x), std::abs(y - sd->y)) <= rule.leave_within
+			&& !covered.count({x, y});
+	}, tx, ty))
+		return unit_walktoxy(sd, tx, ty, 4) ? "" : "no path";
 	for (size_t i = 0; i < cells.size() && i < 8; ++i)
 		if (unit_walktoxy(sd, std::get<1>(cells[i]), std::get<2>(cells[i]), 4))
 			return "";

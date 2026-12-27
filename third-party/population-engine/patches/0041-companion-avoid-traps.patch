@@ -1,0 +1,18 @@
+From 0000000000000000000000000000000000000041
+Subject: [PATCH] Check a companion's final walking route for hostile traps
+
+Both direct walks and chases go through unit_walktoxy_sub. Do this once
+after the chase has been shortened to its actual destination.
+
+diff --git a/src/map/unit.cpp b/src/map/unit.cpp
+--- a/src/map/unit.cpp
++++ b/src/map/unit.cpp
+@@ -302,6 +302,8 @@ int32 unit_walktoxy_sub(block_list *bl)
+ 
+ 	if (bl->type == BL_PC) {
+ 		map_session_data *sd = BL_CAST(BL_PC, bl);
++		if (sd->pop.companion_owner_account != 0)
++			population_engine_companion_avoid_traps(sd);
+ 		sd->head_dir = DIR_NORTH;
+ 	}
+ #if PACKETVER >= 20170726

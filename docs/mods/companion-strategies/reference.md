@@ -286,6 +286,12 @@ A companion that cannot move (petrified, frozen, stunned: whatever rAthena's
 `unit_can_move` refuses) skips every movement rule; it does not walk away while
 turned to stone.
 
+Companions check each new walk for hostile traps, including waiting Fire Pillars.
+They try to stay outside the trigger area, even when following or chasing. A
+`Leave` rule can pick another exit within `Within` to avoid a trap. If no safe
+route fits the server's walk limit, the ordinary walk still applies. Traps
+placed by the companion or its party do not cause a detour.
+
 `Cast`, `UseItem`, `Retreat`, `KeepDistance`, `MoveTo`, `Leave`, `Hold` and `Sit` end the companion's turn (`Equip` does not, though a rule takes it in place of one of them); only one
 of them is allowed per rule. `Say`, `Switch` and `Signal` do not end it and can
 come with any of them, after it has succeeded. When no rule acts, the companion takes its
