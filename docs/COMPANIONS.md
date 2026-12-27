@@ -296,6 +296,32 @@ A quiet companion still answers what you tell it to do (a role change in party
 chat, for one), and a roaming companion still tells you when it is down. Lines
 from a strategy rule's `say` are chatter, so they stop too.
 
+### Translating chat and names
+
+The map server supplies this text. **Game text** only changes client text.
+The source files are in [`third-party/population-engine/files/db/`](https://github.com/Flux159/ragnarokoffline.app/tree/main/third-party/population-engine/files/db).
+
+- `population_chat.yml` holds ambient lines, whisper replies and vendor calls.
+  For Korean, save as UTF-8 and translate the quoted lines. For example,
+  `"Fresh {item}, {price} each!"` can become `"{item} 한 개에 {price}입니다!"`.
+  The server fills in the item name and price from the stall. Keep all
+  placeholders intact. Public chat fits 255 bytes including the speaker,
+  separator and expanded values. Some replies, such as role confirmations,
+  are written directly in [`population_engine.cpp`](https://github.com/Flux159/ragnarokoffline.app/blob/main/third-party/population-engine/files/src/map/population_engine.cpp).
+- `population_names.yml` combines `SyllablesStart`, `SyllablesMid` and
+  `SyllablesEnd` by default. Saved companions keep their names. Stick to
+  ASCII letters, digits and underscores in names for orders like `Mira support`.
+  The command parser cannot match Hangul names, and the default profile
+  truncates names at 22 bytes, which can split a character.
+- `population_engine.yml` selects the `ChatProfile` and `NameProfile` for each
+  group. Keep profile and category identifiers unchanged.
+
+The server ignores mod copies of the chat and name tables in `db/import`.
+Each release image ships its own copies. Keep translations in a source
+branch and [rebuild the server image](https://github.com/Flux159/ragnarokoffline.app/blob/main/CONTRIBUTING.md#building-the-server-images)
+after updating. Mods can add separate `Say` lines in
+`db/population_strategy.yml`.
+
 ## Free or hired
 
 **Settings → Population → Companions** decides what a new companion costs:
