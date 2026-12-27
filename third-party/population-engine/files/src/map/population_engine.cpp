@@ -7022,6 +7022,9 @@ static map_session_data* population_engine_spawn_shell(int16_t map_id, int x, in
 				// g_pop_vendor_dyn_cache (cleared on YAML reload). This avoids
 				// re-walking every map's moblist on every shell spawn.
 				const uint32_t pct = vendor_cfg->price_multiplier;
+				// RAGNAROKMAC: these two stalls price from NPC resale alone.
+				// Boss loot and reward boxes need a market price instead.
+				const bool basic_loot = vendor_cfg->key == "field_drops" || vendor_cfg->key == "dungeon_drops";
 				using DropEntry = PopVendorDropEntry;
 				std::vector<DropEntry> drop_pool;
 				std::unordered_map<t_itemid, uint32_t> seen;
@@ -7085,11 +7088,12 @@ static map_session_data* population_engine_spawn_shell(int16_t map_id, int x, in
 							const int16 mob_id = src_map->moblist[i]->id;
 							if (mob_id <= 0) continue;
 							auto mdb = mob_db.find(static_cast<uint32>(mob_id));
-							if (!mdb) continue;
+							if (!mdb || (basic_loot && mdb->get_bosstype() != BOSSTYPE_NONE)) continue;
 							for (const auto &drop : mdb->dropitem) {
 								if (!drop || drop->nameid == 0) continue;
 								auto idata = item_db.find(drop->nameid);
 								if (!idata) continue;
+								if (basic_loot && (idata->value_sell <= 0 || idata->flag.group)) continue;
 								// Apply ItemFlags filters at cache time (filters are part of the vendor key).
 								const bool is_equip = (idata->equip != 0);
 								if (is_equip && !vendor_cfg->allow_equipment) continue;

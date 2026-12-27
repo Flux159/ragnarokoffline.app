@@ -257,7 +257,7 @@ Body:
     Title: "Field Loots"
     Type: Dynamic
     MaxSlots: 12
-    MaxAmount: [1, 30000]          # randomize stack size per item (equipment auto-capped to 1)
+    MaxAmount: [1, 30]             # RAGNAROKMAC: one small stack per drop, equipment still capped at 1
     PriceMultiplier: 130
     SourceCategory: field          # auto-discover all field maps from population_engine.yml
     RandomizePerShell: true        # each shell picks ONE source map -> stock variety
@@ -286,7 +286,7 @@ Body:
     Title: "Dungeon Loots"
     Type: Dynamic
     MaxSlots: 12
-    MaxAmount: [1, 30000]          # randomize stack size per item (equipment auto-capped to 1)
+    MaxAmount: [1, 30]             # RAGNAROKMAC: one small stack per drop, equipment still capped at 1
     PriceMultiplier: 160
     SourceCategory: dungeon        # auto-discover all dungeon maps
     RandomizePerShell: true

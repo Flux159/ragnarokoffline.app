@@ -352,8 +352,11 @@ can still change any of them at runtime with `setbattleflag`.
 
 Upstream places vendors per map with one `VendorPlacement` each, and picks the
 shell's stock by its job. A mod can now add its own vendors without changing
-either. The additions do nothing unless a mod uses them; with no mods, the
-engine's vendors spawn exactly as upstream's do.
+either. The built-in Field Loots and Dungeon Loots stalls price drops from
+their NPC resale value. They take up to 30 of each drop, skip monsters
+classified as bosses or MVPs, and leave out containers and drops without a
+resale value. These limits apply in both eras. A mod can still offer those
+items at its own prices.
 
 - `Type: Pool` in `population_vendors.yml`: each shell draws `PickCount` items
   from a list, rolls each price by `PriceJitterPct`, rarely drops a digit

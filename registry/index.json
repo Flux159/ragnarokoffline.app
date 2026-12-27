@@ -1300,7 +1300,7 @@
     },
     {
       "name": "prontera-vendors",
-      "version": "1.6.0",
+      "version": "1.6.1",
       "author": "BlaXun",
       "description": "A living player market on Prontera's main road. Fake players run real vending stalls on the inner sidewalks (cards, weapons and armor by class, refined gear, potions, gems, pet eggs, loot from every dungeon and more) and real buying stores on the outer sidewalks that buy your loot: ores, quest turn-ins, junk drops and the loot of every dungeon and leveling field. Prices follow a real server's market (kRO), stalls undercut each other and change as their owners come and go, and everything is tunable in Settings. Needs the population engine switched on.",
       "homepage": "",
@@ -1324,7 +1324,7 @@
       "files": [
         {
           "path": "CHANGELOG.md",
-          "sha256": "a1f078e4eb46484c156cdcfc39a5440ac15689a41196d68cce5c07d9d8f54f41"
+          "sha256": "7904b2536f7912eb013bb27d1867fa328cc8796777b464dc5f7944c63b468657"
         },
         {
           "path": "README.md",
@@ -1352,7 +1352,7 @@
         },
         {
           "path": "mod.json",
-          "sha256": "db7d3d24aa916ba0a28ab4b5d11d21665de1675b107886a95be2becd0d7572f2"
+          "sha256": "739bd7e65760a02edf6be374df0f346252476915d4737df3a830596ba2dc4785"
         },
         {
           "path": "npc/prontera-vendors-customers.txt",
@@ -1396,7 +1396,7 @@
         },
         {
           "path": "pre-re/db/population_vendors.yml",
-          "sha256": "eb02374aafd901219ad1a5ef34f2e07f1f9df15fb10b5ea5be5ed2b4a21589fe"
+          "sha256": "339b8f7704fd619c0872db4410ab45bddaa40ab7a8b345b12d368779df474ff8"
         },
         {
           "path": "pre-re/npc/prontera-vendors-market-data.txt",

@@ -3653,7 +3653,6 @@ Body:
       - { Item: Symbol_Of_Sun, Amount: 5, Price: [161500, 190000] }
       - { Item: Wind_Of_Verdure, Amount: 30, Price: [4500, 5250] }
       - { Item: Needle_Pouch, Amount: 30, Price: [11500, 14000] }
-      - { Item: Slilince_Wave, Amount: 150, Price: [1, 2] }
       - { Item: Tentacle, Amount: 150, Price: [195, 265] }
       - { Item: Pill, Amount: 5, Price: [21500, 25500] }
       - { Item: Tough_Vines, Amount: 3, Price: [19000, 22500] }
@@ -3661,7 +3660,6 @@ Body:
       - { Item: Animal's_Skin, Amount: 100, Price: [30, 42] }
       - { Item: Beard_Of_Women, Amount: 10, Price: [161500, 190000] }
       - { Item: Scorpion's_Tail, Amount: 50, Price: [1800, 2150] }
-      - { Item: Air_Stream, Amount: 100, Price: [1, 2] }
       - { Item: Stuffed_Doll, Amount: 10, Price: [920, 1050] }
       - { Item: Silver_Fancy, Amount: 5, Price: [161500, 190000] }
       - { Item: Transparent_Plate03, Amount: 3, Price: [27000, 32000] }
@@ -3732,7 +3730,6 @@ Body:
       - { Item: Singing_Flower, Amount: 5, Price: [43000, 50500] }
       - { Item: Bundle_Of_Magic_Scroll, Amount: 3, Price: [35000, 41500] }
       - { Item: Armlet_Of_Obedience, Amount: 3, Price: [1012000, 1188000] }
-      - { Item: Handsei, Amount: 100, Price: [1, 2] }
       - { Item: Contracts_In_Shadow, Amount: 1, Price: [460000, 540000] }
       - { Item: Sway_Apron, Amount: 10, Price: [138000, 162000] }
       - { Item: HandMade_Chocolate_, Amount: 50, Price: [745, 1000] }
@@ -3782,7 +3779,6 @@ Body:
       - { Item: Milk, Amount: 200, Price: [21, 29] }
       - { Item: Red_Slim_Potion, Amount: 50, Price: [125, 170] }
       - { Item: Lucky_Cookie, Amount: 300, Price: [145, 200] }
-      - { Item: Pierre_Treasurebox, Amount: 150, Price: [1, 2] }
       - { Item: Tantanmen, Amount: 1, Price: [437000, 513000] }
       - { Item: Int_Dish08, Amount: 5, Price: [48000, 56500] }
       - { Item: Monster_Juice, Amount: 5, Price: [138000, 162000] }
@@ -3911,7 +3907,6 @@ Body:
       - { Item: Centimental_Leaf, Amount: 1, Price: [4600, 5400] }
       - { Item: Kunai_Of_Fierce_Flame, Amount: 150, Price: [42, 58] }
       - { Item: Sand_Lump, Amount: 20, Price: [3550, 4200] }
-      - { Item: Dawn_Essence, Amount: 150, Price: [1, 2] }
       - { Item: Main_Gauche, Amount: 1, Price: [2200, 2550] }
       - { Item: Muffler, Amount: 1, Price: [4600, 5400] }
       - { Item: Tomyumkung, Amount: 10, Price: [2900, 3400] }
@@ -3922,13 +3917,11 @@ Body:
       - { Item: Skirt_Of_Virgin, Amount: 20, Price: [1550, 1800] }
       - { Item: Mercenary_Red_Potion, Amount: 10, Price: [2100, 2450] }
       - { Item: Goggle, Amount: 1, Price: [17, 24] }
-      - { Item: Crystal_Of_Snow, Amount: 100, Price: [1, 2] }
       - { Item: Flesh_Of_Clam, Amount: 50, Price: [4600, 5400] }
       - { Item: Dark_Debris, Amount: 10, Price: [4100, 4850] }
       - { Item: Rope_, Amount: 1, Price: [2050, 2400] }
       - { Item: Eye_Bandage, Amount: 1, Price: [765, 1000] }
       - { Item: Flower, Amount: 150, Price: [1, 3] }
-      - { Item: Soul_Of_Fish, Amount: 300, Price: [1, 2] }
       - { Item: Smooth_Paper, Amount: 50, Price: [705, 955] }
       - { Item: Leather_Jacket_, Amount: 1, Price: [150, 205] }
       - { Item: Ice_Stone, Amount: 50, Price: [125, 170] }
@@ -3938,9 +3931,7 @@ Body:
       - { Item: Fish_Slice, Amount: 150, Price: [545, 740] }
       - { Item: Asura_, Amount: 1, Price: [2450, 2900] }
       - { Item: Bow_, Amount: 1, Price: [765, 1000] }
-      - { Item: Mother_Letter, Amount: 150, Price: [1, 2] }
       - { Item: Poison_Oblivion, Amount: 200, Price: [1, 3] }
-      - { Item: String, Amount: 200, Price: [1, 2] }
       - { Item: Ribbon_Orange, Amount: 1, Price: [610, 825] }
       - { Item: Poring_Doll, Amount: 20, Price: [1650, 1900] }
       - { Item: Raccoon_Leaf, Amount: 50, Price: [360, 490] }
@@ -3958,7 +3949,6 @@ Body:
       - { Item: Honey, Amount: 30, Price: [1000, 1150] }
       - { Item: Jellopy, Amount: 100, Price: [5, 7] }
       - { Item: Wild_Boar's_Mane, Amount: 20, Price: [1800, 2150] }
-      - { Item: Lamplight, Amount: 100, Price: [1, 2] }
       - { Item: G_Strings, Amount: 1, Price: [765, 1000] }
       - { Item: Talon, Amount: 300, Price: [17, 24] }
       - { Item: Fire_Scroll_2_5, Amount: 10, Price: [1050, 1250] }
@@ -4031,8 +4021,6 @@ Body:
       - { Item: Petite_DiablOfs_Horn, Amount: 50, Price: [6100, 7200] }
       - { Item: Apocalips_Card, Amount: 1, Price: [578500, 679000] }
       - { Item: Glitter_Shell, Amount: 200, Price: [445, 605] }
-      - { Item: Breath_Of_Soul, Amount: 300, Price: [1, 2] }
-      - { Item: Pierre_Treasurebox, Amount: 150, Price: [1, 2] }
       - { Item: Horn_Of_Tendrilion, Amount: 300, Price: [425, 575] }
       - { Item: Galapago_Card, Amount: 1, Price: [320500, 376000] }
       - { Item: Wasteland_Outlaw, Amount: 1, Price: [91500, 107500] }

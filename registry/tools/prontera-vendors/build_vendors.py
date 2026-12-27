@@ -2806,6 +2806,12 @@ def main():
             plain = not (spec.get("refine") or spec.get("element") or spec.get("stars") or spec.get("cards"))
             if plain:
                 SELL_PLAIN[e["Id"]] = max(SELL_PLAIN.get(e["Id"], 0), d["Amount"])
+            # Roll the amount first so removing a placeholder price does not
+            # reshuffle unrelated stalls. Ammo really does sell for 1z, but a
+            # quest reward with no NPC value is not a 1z market listing.
+            if (ERA == "pre-re" and plain and e.get("Type") != "Ammo"
+                    and TABLE.get(e["Id"]) == (1, 2, "npc")):
+                continue
             if plain and TABLE.get(e["Id"], (0, 0, ""))[0] > 0:
                 d["Price"] = list(TABLE[e["Id"]][:2])
             else:

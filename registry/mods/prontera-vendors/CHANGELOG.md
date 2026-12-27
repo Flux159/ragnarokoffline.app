@@ -1,3 +1,9 @@
+## 1.6.1
+
+Pre-renewal stalls skip loot priced at 1–2z solely because its NPC value
+is missing or nominal. This keeps Snow Crystal and Pierre's Treasure Box
+out of the bargain stalls. Arrows and bullets are still available.
+
 ## 1.6.0
 
 ### After updating: two settings to check once
