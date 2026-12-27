@@ -661,10 +661,25 @@ function runStackProcess(rawArgs) {
 				settled = true;
 				clearTimeout(timer);
 				if (code === 0) resolve(out);
-				else reject(new Error(`${out}${err}`.trim() || `the supervisor exited with code ${code}`));
+				else reject(new Error(stackFailure(args[0], code, out, err)));
 			}, 250);
 		});
 	});
+}
+
+// The supervisor prints progress to stdout and the fatal error last on
+// stderr. A long list of successful mod imports can hide the Accounts
+// instructions on both Apply and the boot screen (#804).
+function stackFailure(verb, code, out, err) {
+	const details = `${out}${err}`.trim();
+	if (verb === 'up' || verb === 'repair') {
+		const reason = err.trim().split('\n').pop();
+		if (/^\d+ enabled GM\/admin account\(s\) still use a weak or default password\./.test(reason)) {
+			appLog(`${verb} failed: ${details}`);
+			return reason;
+		}
+	}
+	return details || `the supervisor exited with code ${code}`;
 }
 
 // ---------------------------------------------------------------------------
