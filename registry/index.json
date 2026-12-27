@@ -1233,7 +1233,7 @@
     },
     {
       "name": "no-seed-cost",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "Ragnarok Offline",
       "description": "Call Homunculus no longer costs a Seed of Life. The Embryo is still required.",
       "homepage": "https://github.com/Flux159/ragnarokoffline.app/tree/main/registry/mods/no-seed-cost",
@@ -1249,12 +1249,12 @@
       "requires": {
         "mods": [],
         "era": "renewal",
-        "app": ">=1.0.6"
+        "app": ">=1.6.7"
       },
       "files": [
         {
-          "path": "db/skill_db.yml",
-          "sha256": "42dcdf20f7c4b315c03f28a17e8da306ed477500b8c84d7b46e37eb1d39c5098"
+          "path": "CHANGELOG.md",
+          "sha256": "4db0ca4291b7a860322a3aa77ea7b8b2b091a2214a881b922e92105ecd553f9e"
         },
         {
           "path": "images/homunculus.png",
@@ -1265,8 +1265,12 @@
           "sha256": "c6e056cd43d664572377aba15011247bf2a3471d4a3e02fb802f1d0ff93b3d9f"
         },
         {
+          "path": "lua/call_homunculus.lua",
+          "sha256": "19d23e86be23aaaa24f5f722d861fcd28a9193e7199728ecdcaa1512a14139a7"
+        },
+        {
           "path": "mod.json",
-          "sha256": "e256016b9a6e83b3b1fea49f281866c4002f0e5dcfb511fa7d404c920792f8aa"
+          "sha256": "311a51771b8dc4948e633d5f17c81eb60d9751df1cd21a6eefe16838f2cbeb4a"
         }
       ]
     },
