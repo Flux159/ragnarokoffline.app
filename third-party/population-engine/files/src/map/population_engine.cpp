@@ -66,6 +66,8 @@
 #include "population_engine/core/population_engine_core.hpp"
 #include "population_engine/runtime/population_engine_path.hpp"
 
+#include "population_engine/runtime/population_companion_traps.cpp" // RAGNAROKMAC
+
 // Unity-build: all submodule translation units compiled via the factory.
 #include "population_engine/population_engine_factory.cpp"
 #include "population_engine/core/pe_perf.hpp"

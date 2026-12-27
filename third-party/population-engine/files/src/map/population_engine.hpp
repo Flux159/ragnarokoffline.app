@@ -64,6 +64,8 @@ void population_engine_stop();
 PopulationEngineStats population_engine_get_stats();
 bool population_engine_is_running();
 bool population_engine_is_population_pc(int32_t id);
+// RAGNAROKMAC: detour around hostile traps after a walk or chase is planned.
+void population_engine_companion_avoid_traps(map_session_data *sd);
 
 /// Goal 1: snapshot a recruited companion so it survives a server restart. Called from the party.cpp recruit success branch (after the shell's party_id is set). `peer` is the inviting/invited peer resolved before party_invite_account was cleared — normally the recruiting player.
 void population_engine_persist_recruited_companion(map_session_data *sd, map_session_data *peer = nullptr);
