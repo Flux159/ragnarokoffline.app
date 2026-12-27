@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000040
+Subject: [PATCH] Let a mod replace the generic companion dialogue
+
+The player's Companion chat setting still controls strategy Say. A mod
+can mute just the built-in population_chat.yml lines for companions.
+
+diff --git a/src/custom/battle_config_init.inc b/src/custom/battle_config_init.inc
+--- a/src/custom/battle_config_init.inc
++++ b/src/custom/battle_config_init.inc
+@@ -70,6 +70,7 @@
+ { "population_engine_companion_roam",&battle_config.population_engine_companion_roam,0,0,1,},
+ { "population_engine_companion_start_unequipped",&battle_config.population_engine_companion_start_unequipped,0,0,1,},
+ { "population_engine_companion_chat_enable",&battle_config.population_engine_companion_chat_enable,1,0,1,},
++{ "population_engine_companion_generic_chat",&battle_config.population_engine_companion_generic_chat,1,0,1,},
+ { "population_engine_loot_enable",&battle_config.population_engine_loot_enable,0,0,1,},
+ { "population_engine_loot_rare_rate",&battle_config.population_engine_loot_rare_rate,100,0,10000,},
+ { "population_engine_loot_rare_pickup_pct",&battle_config.population_engine_loot_rare_pickup_pct,95,0,100,},
+diff --git a/src/custom/battle_config_struct.inc b/src/custom/battle_config_struct.inc
+--- a/src/custom/battle_config_struct.inc
++++ b/src/custom/battle_config_struct.inc
+@@ -147,6 +147,8 @@
+ /// replies, kill taunts, strategy rule lines), as before; 0 = they keep quiet, and still
+ /// answer their owner's commands. Every other shell follows population_engine_chat_enable.
+ int32 population_engine_companion_chat_enable;
++/// A mod can mute companions' population_chat.yml lines while leaving strategy Say enabled.
++int32 population_engine_companion_generic_chat;
+ /// Looting: 1 = ambient shells pick up the drops of their own kills; 0 = they
+ /// leave them on the ground (as before). Recruited companions are unaffected.
+ int32 population_engine_loot_enable;

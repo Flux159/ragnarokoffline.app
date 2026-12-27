@@ -588,6 +588,13 @@ and (in `population_strategy.cpp`'s `say`) strategy rule lines all ask it. Answe
 to an owner's command, a roaming companion's "I'm down!" and a party invite's
 reply are sent either way. The lines are marked `RAGNAROKMAC (chat settings)`.
 
+**Custom dialogue.** A mod that supplies its own lines can call
+`setbattleflag "population_engine_companion_generic_chat", 0;` from `OnInit`.
+This flag (patch 0040, default 1) silences companions' ambient lines, automatic
+replies and kill taunts from `population_chat.yml`. Strategy `Say` still follows
+the player's Companion chat setting. Town players and vendors keep their own
+setting. The flag applies to all companions and can be changed at runtime.
+
 ### A companion lives on its bag
 
 **Companions start unequipped.** The engine dresses a drafted companion from its
