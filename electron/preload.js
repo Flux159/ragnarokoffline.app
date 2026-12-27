@@ -20,6 +20,17 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 const invoke = (name, args) => ipcRenderer.invoke('invoke', name, args);
 
+// Only the running game uses HTTP(S). On Windows and Linux, an unhandled
+// Alt press arms the native menu bar to take focus on release. Cancel that
+// default here so roBrowser still sees both key events for Alt + mouse.
+if ((process.platform === 'win32' || process.platform === 'linux') &&
+	(location.protocol === 'http:' || location.protocol === 'https:')) {
+	window.addEventListener('keydown', event => {
+		if (event.key === 'Alt' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.isComposing)
+			event.preventDefault();
+	}, true);
+}
+
 // Joining a friend with your own game files: where the client reads them from
 // and what to check the host's join.json against (join-assets.js), or null.
 // Synchronous, because the client asks for its first file as it boots.
