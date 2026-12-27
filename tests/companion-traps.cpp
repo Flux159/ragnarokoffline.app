@@ -76,7 +76,7 @@ int main()
 		}
 		assert(x == ud.to_x && y == ud.to_y);
 	};
-	detour(); // Waiting Fire Pillar
+	detour(); // Waiting Fire Pillar cast by a monster (party_id = 0).
 	unit.y = 6;
 	detour(); // Original walk misses the center, still steps into range.
 	unit.y = 5;
@@ -98,7 +98,7 @@ int main()
 	unchanged();
 	group.interval = 1000;
 	sd.status.party_id = 0;
-	unchanged();
+	unchanged(); // An unpartied actor gets the normal path past that same monster.
 	sd.status.party_id = 42;
 	walls[6][4] = walls[6][6] = true;
 	battle_config.max_walk_path = 6;
@@ -120,6 +120,10 @@ int main()
 	CompanionTraps traps(&sd);
 	assert(traps.route([](int x, int y) { return (x == 6 && y == 5) || y == 3; }, tx, ty));
 	assert(ty == 3 && !traps.unsafe(tx, ty));
+	// North is direction zero. Its visited marker must be nonzero.
+	walkpath_data north{};
+	assert(traps.route([](int x, int y) { return x == 5 && y == 8; }, tx, ty, &north));
+	assert(north.path_len == 3 && north.path[0] == DIR_NORTH && north.path[2] == DIR_NORTH);
 	// Exhaust the maximum search window at a map edge. Failed searches
 	// leave both the endpoint and the old path untouched.
 	battle_config.max_walk_path = MAX_WALKPATH;

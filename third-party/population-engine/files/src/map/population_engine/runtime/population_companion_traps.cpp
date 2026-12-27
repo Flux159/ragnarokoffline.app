@@ -24,7 +24,8 @@ class CompanionTraps {
 		// test the unit's trigger range, not just its tile or damage splash.
 		if (group->unit_id != UNT_FIREPILLAR_WAITING && !skill_get_inf2(group->skill_id, INF2_ISTRAP))
 			return 0;
-		if (group->src_id == scan->sd->id || group->party_id == scan->sd->status.party_id
+		if (group->src_id == scan->sd->id
+			|| (group->party_id != 0 && group->party_id == scan->sd->status.party_id)
 			|| battle_check_target(unit, scan->sd, BCT_ENEMY) <= 0)
 			return 0;
 		scan->traps.push_back({unit->x, unit->y, unit->range});
