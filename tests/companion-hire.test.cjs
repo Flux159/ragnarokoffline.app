@@ -34,6 +34,14 @@ test('a hired companion is the owner\'s tier and level, and is paid for only onc
 	assert.match(engine, /if \(g_pop_draft_level > 0\)\n\t\t\trolled = /, 'spawn_shell takes the owner\'s level, within the profile band');
 });
 
+test('the job list and the paid draft both extend Gunslinger and Ninja to second jobs', () => {
+	const tiers = engine.slice(engine.indexOf('static bool pop_hire_matches_tier('), engine.indexOf('uint32_t population_engine_companion_hire('));
+	assert.match(tiers, /return tier != 0 && \(tier == owner_tier \|\|\s*\(owner_tier == 2 && \(job_id == JOB_GUNSLINGER \|\| job_id == JOB_NINJA\)\)\);/,
+		'keep the ordinary tier and limit the extra choice to those two jobs');
+	assert.match(tiers, /if \(job == 0 \|\| !pop_hire_matches_tier\(tier, job\)\)\s*continue;/, 'panel and recruiter');
+	assert.match(tiers, /if \(!pop_hire_matches_tier\(tier, job_id\)\) \{/, 'direct draft and NPC hire');
+});
+
 test('a free draft comes at the owner\'s level too, past the profile band up to the class cap', () => {
 	const hire = engine.slice(engine.indexOf('uint32_t population_engine_companion_hire('), engine.indexOf('void population_engine_companion_terms('));
 	assert.match(hire, /if \(mode == 0\) \{\n(?:\t\t\/\/.*\n)*\t\tg_pop_draft_level = static_cast<int16_t>\(owner->status\.base_level\);\n\t\tconst uint32_t made = population_engine_companion_draft\(owner, job_id, 1, name_hint, sex\);\n\t\tg_pop_draft_level = 0;/);

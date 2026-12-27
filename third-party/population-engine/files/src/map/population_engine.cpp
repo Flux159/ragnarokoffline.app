@@ -4938,7 +4938,16 @@ static int pop_hire_item_count(const map_session_data *owner, t_itemid fee_item)
 	return n;
 }
 
-/// The jobs this owner may hire: their own tier, with a profile to draft from.
+/// RAGNAROKMAC: Gunslinger and Ninja have no second job. Keep them available to
+/// first jobs and let second jobs hire them too, without changing the owner's tier.
+static bool pop_hire_matches_tier(int owner_tier, uint16_t job_id)
+{
+	const int tier = population_engine_job_tier(job_id);
+	return tier != 0 && (tier == owner_tier ||
+		(owner_tier == 2 && (job_id == JOB_GUNSLINGER || job_id == JOB_NINJA)));
+}
+
+/// The jobs this owner may hire, with a profile to draft from.
 std::vector<uint16_t> population_engine_companion_hire_jobs(map_session_data *owner)
 {
 	std::vector<uint16_t> out;
@@ -4947,7 +4956,7 @@ std::vector<uint16_t> population_engine_companion_hire_jobs(map_session_data *ow
 	const int tier = population_engine_job_tier(owner->status.class_);
 	for (const char *name : kPopHireJobs) {
 		const uint16_t job = population_engine_job_id_from_name(name);
-		if (job == 0 || population_engine_job_tier(job) != tier)
+		if (job == 0 || !pop_hire_matches_tier(tier, job))
 			continue;
 		if (population_engine_db_for_shell(owner).find(job) == nullptr)
 			continue;
@@ -4969,7 +4978,7 @@ int64_t population_engine_companion_hire_zeny(const map_session_data *owner)
 static bool pop_hire_allowed(map_session_data *owner, uint16_t job_id, std::string &why)
 {
 	const int tier = population_engine_job_tier(owner->status.class_);
-	if (population_engine_job_tier(job_id) != tier) {
+	if (!pop_hire_matches_tier(tier, job_id)) {
 		why = "You can only hire a companion of your own class tier.";
 		return false;
 	}
