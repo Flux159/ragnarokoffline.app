@@ -17,6 +17,7 @@ const engine = read(MAP + 'population_engine.cpp');
 const strategy = read(MAP + 'population_engine/strategy/population_strategy.cpp');
 const roam = read(MAP + 'population_engine/runtime/population_companion_roam.cpp');
 const patch = read('third-party/population-engine/patches/0039-companion-chat-switch.patch');
+const generic = read('third-party/population-engine/patches/0040-companion-generic-chat.patch');
 const settings = read('src/settings.html');
 const main = read('electron/main.js');
 const { lines, companionChat, shellChat } = require('../electron/population-conf');
@@ -33,9 +34,13 @@ test('the companion switch is registered, on by default, 0 to 1', () => {
 	assert.match(patch, /^\+int32 population_engine_companion_chat_enable;$/m);
 });
 
-test('one helper picks the switch: companions theirs, every other shell the engine\'s own', () => {
+test('mods can mute generic companion lines while strategy Say still follows the player setting', () => {
+	assert.match(generic, /^\+\{ "population_engine_companion_generic_chat",&battle_config\.population_engine_companion_generic_chat,1,0,1,\},$/m);
+	assert.match(generic, /^\+int32 population_engine_companion_generic_chat;$/m);
+	assert.doesNotMatch(strategy, /population_engine_companion_generic_chat/);
 	const helper = body(engine, 'static bool population_engine_shell_may_chat(const map_session_data *sd)');
-	assert.match(helper, /pop_is_companion\(sd\) \? battle_config\.population_engine_companion_chat_enable != 0\s*: battle_config\.population_engine_chat_enable != 0;/);
+	assert.match(helper, /if \(pop_is_companion\(sd\)\)\s*return battle_config\.population_engine_companion_chat_enable && battle_config\.population_engine_companion_generic_chat;\s*return battle_config\.population_engine_chat_enable != 0;/);
+	assert.match(engine, /if \(battle_config\.population_engine_chat_enable \|\| battle_config\.population_engine_companion_chat_enable\) \{\s*int32 chtick/, 'companions get a timer with population chat off');
 });
 
 test('every line a shell says of its own accord asks it', () => {

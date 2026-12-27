@@ -282,7 +282,7 @@ static bool population_engine_chat_line_blocked(const char* msg) {
 
 static void population_engine_register_shell_chat_state(map_session_data* sd, const PopulationEngine* pop_cfg) {
 	extern struct Battle_Config battle_config;
-	if (!sd || !battle_config.population_engine_chat_enable)
+	if (!sd || (!battle_config.population_engine_chat_enable && !battle_config.population_engine_companion_chat_enable))
 		return;
 	if (pop_cfg == nullptr)
 		return;
@@ -411,8 +411,11 @@ static PopulationEngineStats g_population_engine_stats;
 static bool pop_is_companion(const map_session_data *sd);
 static bool population_engine_shell_may_chat(const map_session_data *sd)
 {
-	return pop_is_companion(sd) ? battle_config.population_engine_companion_chat_enable != 0
-		: battle_config.population_engine_chat_enable != 0;
+	// This helper gates lines from population_chat.yml. Strategy Say checks
+	// the player's chat setting directly, so a mod can supply its own lines.
+	if (pop_is_companion(sd))
+		return battle_config.population_engine_companion_chat_enable && battle_config.population_engine_companion_generic_chat;
+	return battle_config.population_engine_chat_enable != 0;
 }
 
 TIMER_FUNC(population_engine_chat_timer) {
@@ -5561,7 +5564,9 @@ void do_init_population_engine_load_databases() {
 			delete_timer(g_pop_chat_timer, population_engine_chat_timer);
 		g_pop_chat_timer = INVALID_TIMER;
 	}
-	if (battle_config.population_engine_chat_enable) {
+	// RAGNAROKMAC: keep the timer available if either group can speak. A mod
+	// can change the generic companion flag while the server is running.
+	if (battle_config.population_engine_chat_enable || battle_config.population_engine_companion_chat_enable) {
 		int32 chtick = std::max(500, battle_config.population_engine_chat_tick_ms);
 		g_pop_chat_timer = add_timer_interval(gettick() + chtick, population_engine_chat_timer, 0, 0, chtick);
 		if (g_pop_chat_timer == INVALID_TIMER)
